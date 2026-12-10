@@ -1,211 +1,507 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <title>Minecraft Web Toolkit</title>
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #222; color: white; }
-    .nav-bar { display: flex; gap: 15px; padding: 20px 30px; background: #151515; border-bottom: 2px solid #333; align-items: center; }
-    .tab-btn { padding: 10px 25px; font-size: 16px; cursor: pointer; background: #333; border: 2px solid transparent; color: white; border-radius: 6px; font-weight: bold; transition: 0.2s; }
-    .tab-btn:hover { background: #444; }
-    .tab-btn.active { border-color: #4CAF50; background: #1e3a1f; color: #4CAF50; }
-    
-    .admin-btn { margin-left: auto; background: transparent; border: none; font-size: 20px; cursor: pointer; opacity: 0.3; transition: 0.2s; }
-    .admin-btn:hover { opacity: 1; }
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<meta name="description" content="Dogfish Lab — 把瀏覽器變成遊樂場。虛擬桌面、遊戲大廳、跨裝置感測器實驗，免安裝，打開就能玩。" />
+<link rel="icon" href="data:," />
+<title>Dogfish Lab — 把瀏覽器變成遊樂場</title>
+<style>
+  :root{
+    --bg:#070b16; --bg2:#0b1224; --surface:#0e162c; --surface2:#121e3a;
+    --line:#1e2c52; --line-soft:#162242;
+    --text:#e8edf8; --muted:#9aa8c7; --faint:#6b7a9e;
+    --accent:#22d3ee; --accent2:#a78bfa; --accent3:#34d399; --amber:#fbbf24;
+    --accent-ink:#04121a;
+    --chip:#131f3d;
+    --shadow:0 18px 40px rgba(0,0,0,.45);
+    --radius:18px;
+    --header-bg:rgba(7,11,22,.82);
+  }
+  [data-theme="light"]{
+    --bg:#eef2f9; --bg2:#e6ecf7; --surface:#ffffff; --surface2:#f2f5fc;
+    --line:#d3dcee; --line-soft:#e0e7f3;
+    --text:#101a30; --muted:#4c5a78; --faint:#7c8aa8;
+    --accent:#0891b2; --accent2:#7c3aed; --accent3:#059669; --amber:#b45309;
+    --accent-ink:#ffffff;
+    --chip:#e8eef9;
+    --shadow:0 18px 36px rgba(30,50,100,.14);
+    --header-bg:rgba(238,242,249,.86);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:6px}
+  .skip{
+    position:absolute; left:16px; top:-60px; z-index:100;
+    background:var(--accent); color:var(--accent-ink); font-weight:700;
+    padding:10px 18px; border-radius:999px; text-decoration:none; min-height:44px;
+  }
+  .skip:focus{top:12px}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
 
-    .content-area { padding: 40px; padding-bottom: 100px; }
-    .panel { display: none; }
-    .panel.active { display: block; animation: fadeIn 0.4s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:var(--header-bg); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .header-in{display:flex; align-items:center; gap:10px; min-height:64px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none; font-weight:800; font-size:1.12rem; letter-spacing:.02em; margin-right:auto; white-space:nowrap; flex:none}
+  .brand-mark{
+    width:38px; height:38px; border-radius:11px; display:grid; place-items:center; font-size:20px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; flex:none;
+    box-shadow:0 6px 18px rgba(34,211,238,.35);
+  }
+  .brand small{display:block; font-size:.68rem; font-weight:600; color:var(--faint); letter-spacing:.14em; line-height:1.1}
+  nav.main-nav{display:flex; align-items:center; gap:4px; flex:none}
+  nav.main-nav a{
+    text-decoration:none; font-weight:600; font-size:.95rem; color:var(--muted); white-space:nowrap;
+    padding:10px 14px; border-radius:999px; min-height:44px; display:inline-flex; align-items:center;
+  }
+  nav.main-nav a:hover{color:var(--text); background:var(--chip)}
+  .gh-link{border:1px solid var(--line) !important; color:var(--text) !important}
+  .theme-btn{
+    width:44px; height:44px; border-radius:999px; border:1px solid var(--line);
+    background:var(--surface); color:var(--text); font-size:18px; cursor:pointer; flex:none;
+    display:grid; place-items:center;
+  }
+  .theme-btn:hover{border-color:var(--accent)}
+  .icon-sun{display:none}
+  [data-theme="light"] .icon-sun{display:block}
+  [data-theme="light"] .icon-moon{display:none}
+  @media (max-width:620px){
+    .header-in{gap:6px; min-height:58px}
+    .brand{font-size:.98rem; gap:8px}
+    .brand-mark{width:32px; height:32px; border-radius:9px; font-size:17px}
+    .brand small{display:none}
+    nav.main-nav{gap:0}
+    nav.main-nav a{padding:10px 8px; font-size:.88rem}
+    .gh-link .gh-label{display:none}
+    .theme-btn{width:40px; height:40px; font-size:16px}
+  }
 
-    .external-link-box { background: linear-gradient(135deg, #2c3e50, #3498db); padding: 50px; border-radius: 12px; text-align: center; }
-    .btn-large { display: inline-block; padding: 15px 35px; font-size: 18px; font-weight: bold; background: #4CAF50; color: white; text-decoration: none; border-radius: 8px; transition: 0.3s; margin-top: 20px; }
-    .btn-large:hover { background: #45a049; }
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; overflow:hidden;
+    background:
+      radial-gradient(640px 300px at 85% -60px, rgba(167,139,250,.20), transparent 65%),
+      radial-gradient(700px 340px at 8% -80px, rgba(34,211,238,.16), transparent 65%),
+      linear-gradient(180deg,var(--bg2),var(--bg));
+    border-bottom:1px solid var(--line-soft);
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(720px 380px at 50% 0%,#000 30%,transparent 78%);
+    -webkit-mask-image:radial-gradient(720px 380px at 50% 0%,#000 30%,transparent 78%);
+  }
+  .hero-in{position:relative; padding:72px 0 60px; text-align:center}
+  .hero-badge{
+    display:inline-flex; align-items:center; gap:8px; font-size:.85rem; font-weight:700; color:var(--accent);
+    border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 16px;
+  }
+  .hero-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent3); box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+  h1{
+    margin:22px auto 14px; max-width:760px;
+    font-size:clamp(2.3rem,6.2vw,4rem); line-height:1.16; font-weight:900; letter-spacing:.01em;
+  }
+  h1 .grad{background:linear-gradient(92deg,var(--accent),var(--accent2) 60%,var(--accent3)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .hero-sub{margin:0 auto; max-width:620px; color:var(--muted); font-size:clamp(1rem,2.4vw,1.15rem)}
+  .hero-cta{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:30px}
+  .btn{
+    display:inline-flex; align-items:center; gap:9px; text-decoration:none; font-weight:800; font-size:1rem;
+    padding:13px 26px; border-radius:999px; min-height:52px; border:1px solid transparent;
+  }
+  .btn-primary{background:linear-gradient(92deg,var(--accent),#38bdf8); color:#04121a; box-shadow:0 10px 26px rgba(34,211,238,.32)}
+  [data-theme="light"] .btn-primary{color:#fff}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{background:var(--surface); border-color:var(--line); color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent2); color:var(--accent2)}
+  .hero-stats{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:34px}
+  .hero-stats span{font-size:.88rem; color:var(--muted); background:var(--surface); border:1px solid var(--line-soft); padding:7px 15px; border-radius:999px}
+  .hero-stats b{color:var(--text)}
 
-    .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
-    .map-card { background: #2a2a2a; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .map-img { width: 100%; height: 180px; object-fit: cover; border-bottom: 3px solid #4CAF50; }
-    .map-content { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
-    .map-tags { margin-bottom: 10px; }
-    .tag { font-size: 12px; padding: 4px 8px; border-radius: 4px; margin-right: 5px; font-weight: bold; }
-    .tag.stream { background: #e74c3c; } .tag.parkour { background: #e67e22; } .tag.command { background: #9b59b6; } .tag.survival { background: #2980b9; }
-    .map-title { font-size: 20px; margin: 0 0 10px 0; }
-    .map-desc { font-size: 14px; color: #bbb; line-height: 1.5; margin-bottom: 15px; flex-grow: 1; }
-    
-    .original-link-box { background: #1a1a1a; padding: 10px; border-radius: 6px; margin-bottom: 15px; border-left: 3px solid #4CAF50; }
-    .original-link-url { color: #81c784; font-size: 13px; word-break: break-all; text-decoration: none; }
-    
-    .map-actions { display: flex; gap: 10px; }
-    .btn-solid { flex: 1; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; border: none; font-size: 14px; background: #4CAF50; color: white; }
+  /* ---------- Sections ---------- */
+  section{padding:58px 0 8px}
+  .sec-head{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:8px}
+  h2{font-size:clamp(1.5rem,3.6vw,2rem); margin:0; font-weight:900; letter-spacing:.01em}
+  .sec-head p{margin:0; color:var(--muted); font-size:.98rem}
+  .sec-bar{width:44px; height:4px; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--accent2)); margin-bottom:14px}
 
-    /* 後台管理區塊設計 */
-    .admin-panel-container { background: #111; border: 2px dashed #f39c12; padding: 30px; border-radius: 12px; }
-    .admin-input { width: 100%; height: 350px; background: #222; color: #0f0; font-family: monospace; padding: 15px; border: 1px solid #555; border-radius: 6px; box-sizing: border-box; resize: vertical; margin-bottom: 15px; }
-    .file-input-group { margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
-    .file-input-group input { padding: 8px; font-size: 16px; background: #333; color: white; border: 1px solid #555; border-radius: 4px; width: 300px; }
-    .btn-warning { background: #f39c12; color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; transition: 0.2s; }
-    .btn-warning:hover { background: #d68910; }
-    
-    .music-player { position: fixed; bottom: 0; width: 100%; background: #111; padding: 15px 30px; display: flex; align-items: center; border-top: 3px solid #4CAF50; box-sizing: border-box; z-index: 1000; }
-  </style>
+  /* ---------- Featured ---------- */
+  .featured{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:22px}
+  @media (max-width:900px){.featured{grid-template-columns:1fr}}
+  .fcard{
+    display:flex; flex-direction:column; text-decoration:none; overflow:hidden;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .fcard:hover{transform:translateY(-4px); border-color:var(--accent); box-shadow:var(--shadow)}
+  .fvisual{height:168px; position:relative; overflow:hidden; flex:none}
+  /* OS mock window */
+  .v-os{background:linear-gradient(140deg,#123a6b,#0b1e42)}
+  .mockwin{position:absolute; left:22px; right:22px; top:24px; bottom:-30px; background:#eef2fb; border-radius:10px 10px 0 0; box-shadow:0 14px 30px rgba(0,0,0,.4); overflow:hidden}
+  .mockwin-bar{display:flex; gap:6px; align-items:center; background:#dbe4f5; padding:8px 10px}
+  .mockwin-bar i{width:10px;height:10px;border-radius:50%; display:block}
+  .mockwin-bar i:nth-child(1){background:#f87171}.mockwin-bar i:nth-child(2){background:#fbbf24}.mockwin-bar i:nth-child(3){background:#34d399}
+  .mockwin-bar em{font-style:normal; margin-left:8px; font-size:11px; color:#5b6b8c; font-weight:700}
+  .mockwin-body{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:14px}
+  .mockwin-body span{aspect-ratio:1; border-radius:9px; display:grid; place-items:center; font-size:17px}
+  /* Arcade */
+  .v-arcade{background:linear-gradient(140deg,#3b1163,#160a33); display:grid; place-items:center}
+  .pixel-row{display:flex; gap:10px; font-size:40px; filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+  .v-arcade::after{content:"INSERT COIN ▸ PRESS START"; position:absolute; bottom:14px; left:0; right:0; text-align:center; font-size:11px; letter-spacing:.28em; color:#c4b5fd; font-weight:700}
+  /* Lab sensors */
+  .v-lab{background:linear-gradient(140deg,#063f3a,#082233); display:flex; align-items:flex-end; justify-content:center; gap:9px; padding-bottom:26px}
+  .v-lab i{display:block; width:20px; border-radius:6px 6px 0 0; background:linear-gradient(180deg,var(--accent),rgba(34,211,238,.25))}
+  .v-lab i:nth-child(1){height:38%}.v-lab i:nth-child(2){height:66%}.v-lab i:nth-child(3){height:48%}
+  .v-lab i:nth-child(4){height:84%}.v-lab i:nth-child(5){height:58%}.v-lab i:nth-child(6){height:74%}.v-lab i:nth-child(7){height:42%}
+  .v-lab::after{content:"GYRO · ACCEL · ORIENTATION"; position:absolute; bottom:8px; left:0; right:0; text-align:center; font-size:10px; letter-spacing:.24em; color:#5eead4; font-weight:700}
+  .fbody{padding:20px 20px 22px; display:flex; flex-direction:column; gap:8px; flex:1}
+  .fbody h3{margin:0; font-size:1.22rem; font-weight:850}
+  .fbody p{margin:0; color:var(--muted); font-size:.94rem; flex:1}
+  .go{font-weight:800; color:var(--accent); font-size:.95rem}
+  .fcard:hover .go{text-decoration:underline}
+
+  /* tags */
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:4px}
+  .tag{font-size:.76rem; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--chip); color:var(--muted); border:1px solid var(--line-soft)}
+  .tag.cat{color:var(--accent); border-color:var(--line)}
+  .tag.warn{color:var(--amber)}
+
+  /* ---------- Filters + grid ---------- */
+  .filters{display:flex; gap:8px; flex-wrap:wrap; margin:20px 0 18px}
+  .filter-btn{
+    min-height:44px; padding:9px 20px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--line); background:var(--surface); color:var(--muted);
+    font:inherit; font-weight:700; font-size:.93rem;
+  }
+  .filter-btn:hover{color:var(--text); border-color:var(--accent)}
+  .filter-btn[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  [data-theme="light"] .filter-btn[aria-pressed="true"]{color:#fff}
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:580px){.grid{grid-template-columns:1fr}}
+  .card{
+    display:flex; flex-direction:column; gap:8px; text-decoration:none; padding:22px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-3px); border-color:var(--accent); box-shadow:var(--shadow)}
+  .card .ic{
+    width:52px; height:52px; border-radius:14px; display:grid; place-items:center; font-size:26px;
+    background:var(--surface2); border:1px solid var(--line-soft);
+  }
+  .card h3{margin:2px 0 0; font-size:1.08rem; font-weight:850}
+  .card p{margin:0; color:var(--muted); font-size:.92rem; flex:1}
+  .card .go{font-size:.9rem}
+  .card:hover .go{text-decoration:underline}
+  .card[hidden]{display:none}
+  .empty-note{display:none; color:var(--muted); border:1px dashed var(--line); border-radius:var(--radius); padding:26px; text-align:center}
+  .empty-note.show{display:block}
+
+  /* ---------- Tips ---------- */
+  .tips{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:22px}
+  @media (max-width:900px){.tips{grid-template-columns:1fr}}
+  .tip{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px; display:flex; gap:15px}
+  .tip .tic{font-size:26px; flex:none; width:50px; height:50px; border-radius:13px; display:grid; place-items:center; background:var(--surface2); border:1px solid var(--line-soft)}
+  .tip h3{margin:0 0 4px; font-size:1rem; font-weight:850}
+  .tip p{margin:0; color:var(--muted); font-size:.9rem}
+
+  /* ---------- About ---------- */
+  .about-box{
+    margin-top:22px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:28px; display:grid; grid-template-columns:1.5fr 1fr; gap:26px;
+  }
+  @media (max-width:760px){.about-box{grid-template-columns:1fr}}
+  .about-box p{margin:0 0 12px; color:var(--muted)}
+  .about-box p b{color:var(--text)}
+  .about-links{display:flex; flex-direction:column; gap:10px}
+  .about-links a{
+    display:flex; align-items:center; gap:11px; text-decoration:none; font-weight:750;
+    border:1px solid var(--line); border-radius:13px; padding:13px 16px; min-height:52px; background:var(--surface2);
+  }
+  .about-links a:hover{border-color:var(--accent)}
+  .about-links small{display:block; font-weight:600; color:var(--faint); font-size:.78rem}
+  .about-links .aic{font-size:20px}
+
+  footer{margin-top:64px; border-top:1px solid var(--line-soft); padding:26px 0 34px; color:var(--faint); font-size:.88rem}
+  .footer-in{display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:space-between}
+  footer a{color:var(--muted); font-weight:650; text-decoration:none; padding:6px 4px; display:inline-block; min-height:36px}
+  footer a:hover{color:var(--accent); text-decoration:underline}
+  .foot-links{display:flex; gap:16px; flex-wrap:wrap}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+  }
+</style>
 </head>
 <body>
+<a class="skip" href="#main">跳到主要內容</a>
 
-  <div class="nav-bar">
-    <button class="tab-btn" onclick="switchTab('editor', this)">設定檔與編輯</button>
-    <button class="tab-btn active" onclick="switchTab('maps', this)">特別地圖庫</button>
-    <button class="admin-btn" onclick="switchTab('admin', this)" title="開發者後台">⚙️</button>
+<header>
+  <div class="wrap header-in">
+    <a class="brand" href="#" aria-label="Dogfish Lab 首頁">
+      <span class="brand-mark" aria-hidden="true">🐟</span>
+      <span>Dogfish Lab<small>DOGFISH0528.GITHUB.IO</small></span>
+    </a>
+    <nav class="main-nav" aria-label="主要導覽">
+      <a href="#works">作品</a>
+      <a href="#about">關於</a>
+      <a class="gh-link" href="https://github.com/Dogfish0528/Dogfish0528.github.io" target="_blank" rel="noopener" aria-label="GitHub 儲存庫（在新分頁開啟）"><span aria-hidden="true">⌥</span><span class="gh-label">&nbsp;GitHub<span class="gh-text">&nbsp;儲存庫</span></span></a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="切換深色／淺色外觀" title="切換外觀">
+      <span class="icon-moon" aria-hidden="true">☀️</span>
+      <span class="icon-sun" aria-hidden="true">🌙</span>
+    </button>
   </div>
+</header>
 
-  <div class="content-area">
-    
-    <div id="editor" class="panel">
-      <div class="external-link-box">
-        <h3>⚡ 啟動進階 NBT 編輯器</h3>
-        <a href="https://irath96.github.io/webNBT/" target="_blank" class="btn-large">前往 WebNBT 線上編輯器 ↗</a>
+<main id="main">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="wrap hero-in">
+      <span class="hero-badge"><span class="dot" aria-hidden="true"></span>免安裝 · 免註冊 · 打開瀏覽器就能玩</span>
+      <h1>把瀏覽器變成<span class="grad">遊樂場</span></h1>
+      <p class="hero-sub">Dogfish Lab 收集了一系列用網頁技術做的小實驗：在瀏覽器裡跑一個虛擬桌面、和朋友連線打遊戲，還能把手機變成方向盤、搖桿和麥克風。</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://dogfish0528.github.io/os.html" target="_blank" rel="noopener">🖥️ 開啟 Dogfish OS</a>
+        <a class="btn btn-ghost" href="https://dogfish0528.github.io/games.html" target="_blank" rel="noopener">🎮 進入遊戲大廳</a>
+      </div>
+      <div class="hero-stats" aria-label="網站概覽">
+        <span><b>6</b> 個作品</span>
+        <span><b>0</b> 需要安裝</span>
+        <span>手機 ＋ 電腦 <b>跨裝置連動</b></span>
       </div>
     </div>
-
-    <!-- 地圖展示區 -->
-    <div id="maps" class="panel active">
-      <h2>精選特別地圖庫</h2>
-      <div class="map-grid" id="mapGridContainer"></div>
-    </div>
-
-    <!-- 開發者專屬後台 -->
-    <div id="admin" class="panel">
-      <div class="admin-panel-container">
-        <h2 style="color: #f39c12; margin-top: 0;">🛠️ GitHub 即時同步發佈中心</h2>
-        <p style="color: #aaa;">在此貼上我給你的新程式碼或 JSON 資料，點擊發佈即可直接寫入 GitHub 儲存庫。</p>
-        
-        <div class="file-input-group">
-          <label style="font-weight: bold;">準備更新的檔案名稱：</label>
-          <input type="text" id="targetFilePath" value="index.html">
-        </div>
-
-        <textarea id="adminDataInput" class="admin-input" placeholder="在這裡貼上完整的程式碼..."></textarea>
-        
-        <button class="btn-warning" style="background: #c0392b;" onclick="pushToGitHub()">🚀 正式發佈並覆蓋至 GitHub</button>
-      </div>
-    </div>
-
   </div>
 
-  <div class="music-player">
-    <div style="margin-right: 20px; font-weight: bold; color: #4CAF50;">🎵 唱片機</div>
-    <audio controls style="height: 35px;"><source src="你的音樂.mp3" type="audio/mpeg"></audio>
-  </div>
-
-  <script>
-    function switchTab(tabId, btnElement) {
-      document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-      if(btnElement.classList.contains('tab-btn')) btnElement.classList.add('active');
-      document.getElementById(tabId).classList.add('active');
-    }
-
-    // 地圖資料 (簡易範例)
-    const mapDatabase = [
-      {
-        "title": "極速跑酷挑戰",
-        "image": "https://picsum.photos/seed/mc1/400/200",
-        "tagsHTML": "<span class='tag stream'>實況推薦</span><span class='tag parkour'>極限跑酷</span>",
-        "desc": "專為考驗反應神經設計的極限跑酷地圖。",
-        "originalUrl": "https://www.planetminecraft.com/your-map-url"
-      }
-    ];
-
-    function renderMaps() {
-      const container = document.getElementById('mapGridContainer');
-      container.innerHTML = '';
-      mapDatabase.forEach(map => {
-        container.innerHTML += `
-          <div class="map-card">
-            <img src="${map.image}" class="map-img">
-            <div class="map-content">
-              <div class="map-tags">${map.tagsHTML}</div>
-              <h3 class="map-title">${map.title}</h3>
-              <p class="map-desc">${map.desc}</p>
-              <div class="original-link-box">
-                <div style="color:#aaa; font-size:12px; margin-bottom:4px;">🔗 前往原本連結：</div>
-                <a href="${map.originalUrl}" target="_blank" class="original-link-url">${map.originalUrl}</a>
-              </div>
-              <div class="map-actions">
-                <button class="btn-solid" onclick="alert('下載連結準備中...')">📥 下載</button>
-              </div>
+  <!-- Featured -->
+  <section class="wrap" aria-labelledby="featured-h">
+    <div class="sec-bar" aria-hidden="true"></div>
+    <div class="sec-head">
+      <h2 id="featured-h">精選作品</h2>
+      <p>最推薦先玩的這三個</p>
+    </div>
+    <div class="featured">
+      <a class="fcard" href="https://dogfish0528.github.io/os.html" target="_blank" rel="noopener">
+        <div class="fvisual v-os" aria-hidden="true">
+          <div class="mockwin">
+            <div class="mockwin-bar"><i></i><i></i><i></i><em>Dogfish OS</em></div>
+            <div class="mockwin-body">
+              <span style="background:#dbeafe">📝</span><span style="background:#fef3c7">🎨</span>
+              <span style="background:#dcfce7">🧮</span><span style="background:#fee2e2">💣</span>
+              <span style="background:#e0e7ff">💻</span><span style="background:#cffafe">🌤️</span>
+              <span style="background:#fae8ff">🖼️</span><span style="background:#ffedd5">⚙️</span>
             </div>
           </div>
-        `;
+        </div>
+        <div class="fbody">
+          <h3>🖥️ Dogfish OS</h3>
+          <p>在瀏覽器裡跑的復古虛擬桌面：記事本、小畫家、計算機、踩地雷、終端機和天氣一應俱全，還能換背景，像把一台小電腦裝進分頁裡。</p>
+          <div class="tags"><span class="tag cat">工具</span><span class="tag">💻 電腦體驗最佳</span><span class="tag">免權限</span></div>
+          <span class="go">開啟作品 →</span>
+        </div>
+      </a>
+
+      <a class="fcard" href="https://dogfish0528.github.io/games.html" target="_blank" rel="noopener">
+        <div class="fvisual v-arcade" aria-hidden="true">
+          <div class="pixel-row"><span>👾</span><span>🕹️</span><span>🐍</span></div>
+        </div>
+        <div class="fbody">
+          <h3>🎮 Dogfish Arcade</h3>
+          <p>遊戲大廳集合：貪吃蛇、2048、宇宙戰機、井字對戰和連擊挑戰，還有即時聊天室，揪朋友一起連線對戰最熱鬧。</p>
+          <div class="tags"><span class="tag cat">遊戲</span><span class="tag">👥 多人連線</span><span class="tag">📱💻 皆可</span></div>
+          <span class="go">開啟作品 →</span>
+        </div>
+      </a>
+
+      <a class="fcard" href="https://dogfish0528.github.io/lab.html" target="_blank" rel="noopener">
+        <div class="fvisual v-lab" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="fbody">
+          <h3>🧪 Dogfish Lab 實驗室</h3>
+          <p>跨裝置感測器實驗室：手機配對連上電腦後，就能當方向盤、滑鼠、搖桿、光劍，甚至對著手機吹氣來互動。</p>
+          <div class="tags"><span class="tag cat">跨裝置</span><span class="tag cat">實驗</span><span class="tag warn">📱＋💻 需配對 · 感測器權限</span></div>
+          <span class="go">開啟作品 →</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- All works -->
+  <section class="wrap" id="works" aria-labelledby="works-h">
+    <div class="sec-bar" aria-hidden="true"></div>
+    <div class="sec-head">
+      <h2 id="works-h">全部作品</h2>
+      <p>點分類按鈕，只看你想玩的那一類</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="依分類篩選作品">
+      <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button class="filter-btn" type="button" data-filter="game" aria-pressed="false">🎮 遊戲</button>
+      <button class="filter-btn" type="button" data-filter="cross" aria-pressed="false">🔗 跨裝置</button>
+      <button class="filter-btn" type="button" data-filter="tool" aria-pressed="false">🧰 工具</button>
+      <button class="filter-btn" type="button" data-filter="exp" aria-pressed="false">🧪 實驗</button>
+    </div>
+
+    <div class="grid" id="worksGrid">
+      <a class="card" href="https://dogfish0528.github.io/os.html" target="_blank" rel="noopener" data-cats="tool">
+        <span class="ic" aria-hidden="true">🖥️</span>
+        <h3>Dogfish OS</h3>
+        <p>瀏覽器裡的虛擬桌面，有記事本、小畫家、踩地雷、終端機等小工具。</p>
+        <div class="tags"><span class="tag cat">工具</span><span class="tag">💻 電腦體驗最佳</span></div>
+        <span class="go">開啟 →</span>
+      </a>
+
+      <a class="card" href="https://dogfish0528.github.io/games.html" target="_blank" rel="noopener" data-cats="game">
+        <span class="ic" aria-hidden="true">🎮</span>
+        <h3>Dogfish Arcade</h3>
+        <p>遊戲大廳：貪吃蛇、2048、宇宙戰機、井字對戰與即時聊天。</p>
+        <div class="tags"><span class="tag cat">遊戲</span><span class="tag">👥 多人連線</span><span class="tag">📱💻 皆可</span></div>
+        <span class="go">開啟 →</span>
+      </a>
+
+      <a class="card" href="https://dogfish0528.github.io/lab.html" target="_blank" rel="noopener" data-cats="cross exp">
+        <span class="ic" aria-hidden="true">📡</span>
+        <h3>感測器實驗室</h3>
+        <p>把手機變成方向盤、滑鼠、搖桿與光劍，和電腦即時連動。</p>
+        <div class="tags"><span class="tag cat">跨裝置</span><span class="tag cat">實驗</span><span class="tag warn">📱＋💻 需配對 · 感測器</span></div>
+        <span class="go">開啟 →</span>
+      </a>
+
+      <a class="card" href="https://dogfish0528.github.io/audio.html" target="_blank" rel="noopener" data-cats="cross tool">
+        <span class="ic" aria-hidden="true">🎙️</span>
+        <h3>遠端音訊廣播</h3>
+        <p>一支手機當麥克風、另一台裝置當喇叭，聲音即時傳過去。</p>
+        <div class="tags"><span class="tag cat">跨裝置</span><span class="tag cat">工具</span><span class="tag warn">🎤 需要麥克風權限</span></div>
+        <span class="go">開啟 →</span>
+      </a>
+
+      <a class="card" href="https://dogfish0528.github.io/adventure.html" target="_blank" rel="noopener" data-cats="game cross">
+        <span class="ic" aria-hidden="true">🗺️</span>
+        <h3>跨屏 RPG 迷宮</h3>
+        <p>電腦顯示迷宮、手機當搖桿控制器，還能搖晃手機觸發互動。</p>
+        <div class="tags"><span class="tag cat">遊戲</span><span class="tag cat">跨裝置</span><span class="tag">📱 手機當搖桿</span></div>
+        <span class="go">開啟 →</span>
+      </a>
+
+      <a class="card" href="https://dogfish0528.github.io/sanbox.html" target="_blank" rel="noopener" data-cats="exp">
+        <span class="ic" aria-hidden="true">🏖️</span>
+        <h3>Sandbox 沙盒</h3>
+        <p>Canvas 互動沙盒實驗，自由玩玩看物理與繪圖效果會怎麼變化。</p>
+        <div class="tags"><span class="tag cat">實驗</span><span class="tag">🖱️ 點按／觸控互動</span></div>
+        <span class="go">開啟 →</span>
+      </a>
+    </div>
+    <p class="empty-note" id="emptyNote">這個分類目前沒有作品，換個分類看看吧。</p>
+  </section>
+
+  <!-- Tips -->
+  <section class="wrap" aria-labelledby="tips-h">
+    <div class="sec-bar" aria-hidden="true"></div>
+    <div class="sec-head">
+      <h2 id="tips-h">開始前，先看這三件事</h2>
+    </div>
+    <div class="tips">
+      <div class="tip">
+        <span class="tic" aria-hidden="true">📱💻</span>
+        <div>
+          <h3>跨裝置作品要先配對</h3>
+          <p>感測器實驗室、音訊廣播和 RPG 迷宮需要手機和電腦各開一端，照頁面上的指示配對連線，建議兩台裝置連同一個網路。</p>
+        </div>
+      </div>
+      <div class="tip">
+        <span class="tic" aria-hidden="true">🔐</span>
+        <div>
+          <h3>權限只給需要的</h3>
+          <p>部分作品會請求麥克風、相機或裝置感測器權限，這是互動功能本身需要的；瀏覽器跳出詢問時，確認是你在玩的作品再按允許。</p>
+        </div>
+      </div>
+      <div class="tip">
+        <span class="tic" aria-hidden="true">💬</span>
+        <div>
+          <h3>聊天室保護自己</h3>
+          <p>遊戲大廳的聊天是公開的，不要在裡面分享密碼、地址、學校帳號等敏感資訊，暱稱也別用真實姓名。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="wrap" id="about" aria-labelledby="about-h">
+    <div class="sec-bar" aria-hidden="true"></div>
+    <div class="sec-head"><h2 id="about-h">關於 Dogfish Lab</h2></div>
+    <div class="about-box">
+      <div>
+        <p><b>Dogfish Lab</b> 是 Dogfish 的個人網頁實驗室，作品全部用單一 HTML 檔案加上即時連線服務做成，不用建置、不用安裝，推上 GitHub Pages 就能上線。</p>
+        <p>這裡的想法大多來自「手機和電腦能不能一起玩」：跨裝置感測器、遠端音訊、雙屏 RPG 都是這樣生出來的。班級網站「五年庚班的小宇宙」裡的 5G OS 和遊戲區，也源自這個實驗室。</p>
+        <p>每個作品的原始碼都公開在 GitHub 儲存庫裡，歡迎去看看是怎麼寫的。</p>
+      </div>
+      <div class="about-links">
+        <a href="https://github.com/Dogfish0528/Dogfish0528.github.io" target="_blank" rel="noopener">
+          <span class="aic" aria-hidden="true">⌥</span>
+          <span>GitHub 儲存庫<small>Dogfish0528 / Dogfish0528.github.io</small></span>
+        </a>
+        <a href="https://classroom-5g-universe.vercel.app/" target="_blank" rel="noopener">
+          <span class="aic" aria-hidden="true">🏫</span>
+          <span>五年庚班的小宇宙<small>班級網站 · classroom-5g-universe.vercel.app</small></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-in">
+    <span>© 2026 Dogfish Lab · 用瀏覽器就能玩的網頁實驗室</span>
+    <div class="foot-links">
+      <a href="#works">作品</a>
+      <a href="#about">關於</a>
+      <a href="https://github.com/Dogfish0528/Dogfish0528.github.io" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 外觀切換（只記在本次瀏覽，不寫入任何儲存）
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeBtn');
+    btn.addEventListener('click', function () {
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    });
+  })();
+
+  // 作品分類篩選
+  (function () {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+    var cards = Array.prototype.slice.call(document.querySelectorAll('#worksGrid .card'));
+    var empty = document.getElementById('emptyNote');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var f = btn.getAttribute('data-filter');
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        var shown = 0;
+        cards.forEach(function (card) {
+          var cats = (card.getAttribute('data-cats') || '').split(' ');
+          var match = f === 'all' || cats.indexOf(f) !== -1;
+          card.hidden = !match;
+          if (match) shown++;
+        });
+        empty.classList.toggle('show', shown === 0);
       });
-    }
-    renderMaps();
-
-    // ==========================================
-    // GitHub API 遠端推播核心邏輯
-    // ==========================================
-    async function pushToGitHub() {
-      // 獲取使用者設定檔
-      const owner = 'Dogfish0528';
-      const repo = 'Dogfish0528.github.io';
-      const path = document.getElementById('targetFilePath').value.trim();
-      const newContent = document.getElementById('adminDataInput').value;
-
-      if(!path || !newContent) {
-        alert("❌ 檔案名稱與內容不能為空！");
-        return;
-      }
-
-      // 要求輸入 Token
-      const token = prompt("🔒 安全認證：\n請輸入你的 GitHub Personal Access Token：\n(此權杖僅用於本次傳輸，不會被儲存)");
-      if(!token) {
-        alert("操作已取消。");
-        return;
-      }
-
-      try {
-        const fileUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-        let sha = undefined;
-
-        // 步驟 1: 取得現有檔案的 SHA 碼 (GitHub 修改檔案必須提供舊檔案的 SHA)
-        console.log("正在檢查遠端檔案狀態...");
-        const getRes = await fetch(fileUrl, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        
-        if (getRes.ok) {
-          const getData = await getRes.json();
-          sha = getData.sha;
-        }
-
-        // 步驟 2: 處理文字編碼並上傳 (支援中文與特殊字元轉換為 Base64)
-        console.log("準備發佈更新...");
-        const base64Content = btoa(unescape(encodeURIComponent(newContent)));
-
-        const putRes = await fetch(fileUrl, {
-          method: 'PUT',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: `Update ${path} via Web CMS`,
-            content: base64Content,
-            sha: sha // 如果檔案不存在，sha 為 undefined 則會自動建立新檔案
-          })
-        });
-
-        if (putRes.ok) {
-          alert(`✅ 發佈成功！\n檔案 ${path} 已更新至 GitHub。\n\n請注意：GitHub Pages 通常需要 1~3 分鐘才會將變化反映到公開網址上。`);
-          // 清空輸入框避免誤觸
-          document.getElementById('adminDataInput').value = ''; 
-        } else {
-          const errData = await putRes.json();
-          alert(`❌ 發佈失敗：\n${errData.message}`);
-        }
-      } catch (error) {
-        alert(`❌ 發生網路或系統錯誤：\n${error.message}`);
-      }
-    }
-  </script>
+    });
+  })();
+</script>
 </body>
 </html>
