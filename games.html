@@ -73,46 +73,32 @@
     .setting-row input[type="range"] { width: 100%; accent-color: var(--game-blue); cursor: pointer; }
     .val-display { color: var(--game-yellow); font-family: monospace !important; font-size: 1.2em; font-weight: bold;}
 
-    /* 雙人對戰條 */
-    .vs-match-bar { width: 100%; max-width: 800px; background: rgba(0,0,0,0.8); border: 2px solid #444; border-radius: 8px; padding: 10px 20px; margin: 0 auto 15px; display: none; justify-content: space-around; align-items: center; box-sizing: border-box; font-family: var(--font-pixel); font-size: 0.85em; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
-    .p-score { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-    .p-score .name { font-size: 0.7em; color: #888; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
-    .p-score .pts { font-size: 1.4em; font-weight: bold; }
-    .p1 .pts { color: var(--game-blue); } .p2 .pts { color: var(--accent); } .p3 .pts { color: var(--primary); } .p4 .pts { color: var(--game-yellow); }
 
     /* 遊戲獨立樣式 */
-    .clicker-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 50vh; width: 100%; }
-    .global-score { font-size: 4em; font-weight: 900; color: #ffb300; font-family: var(--font-pixel) !important; margin-bottom: 40px; text-align: center; text-shadow: 0 0 30px rgba(255, 179, 0, 0.5); }
-    .big-click-btn { width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, #ff1744, #8a001a); border: 8px solid #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 2.5em; font-weight: 900; color: white; user-select: none; transition: 0.05s ease; margin: 0 auto; box-shadow: 0 10px 30px rgba(255,23,68,0.5);} .big-click-btn:active { transform: scale(0.9); }
     
-    .ttt-board { display: grid; gap: 8px; width: 100%; max-width: 450px; aspect-ratio: 1/1; margin: 0 auto; opacity: 0.5; transition: 0.3s; } .ttt-board.active { opacity: 1; }
-    .ttt-cell { background: #222; border-radius: 8px; border: 2px solid #444; display: flex; align-items: center; justify-content: center; font-family: var(--font-pixel) !important; cursor: pointer; color: #fff; font-weight: 900; position: relative;}
+    .ttt-board { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 8px; width: 100%; max-width: 450px; aspect-ratio: 1/1; margin: 0 auto; opacity: 0.5; transition: 0.3s; } .ttt-board.active { opacity: 1; }
+    .ttt-cell { background: #222; border-radius: 8px; border: 2px solid #444; display: flex; align-items: center; justify-content: center; font-family: var(--font-pixel) !important; cursor: pointer; color: #fff; font-weight: 900; position: relative; min-width: 0; min-height: 0; overflow: hidden; line-height: 1; user-select: none; -webkit-user-select: none; }
     .ttt-cell.focused { outline: 4px solid var(--game-blue); outline-offset: -4px; z-index: 10; background: #333; box-shadow: 0 0 15px var(--game-blue);}
     .ttt-cell.x { color: var(--game-blue); text-shadow: 0 0 15px var(--game-blue); } .ttt-cell.o { color: var(--accent); text-shadow: 0 0 15px var(--accent); } .ttt-cell.t { color: #1db954; text-shadow: 0 0 15px #1db954; } .ttt-cell.s { color: #ffb300; text-shadow: 0 0 15px #ffb300; } 
 
-    .mine-grid { display: grid; gap: 2px; background: #333; padding: 2px; border-radius: 4px; margin: 0 auto; width: 100%; max-width: 400px; aspect-ratio: 1/1;}
-    .mine-cell { background: #666; display: flex; align-items: center; justify-content: center; font-weight: bold; font-family: monospace !important; cursor: pointer; user-select: none; border-radius: 2px;}
+    .mine-grid { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 2px; background: #333; padding: 2px; border-radius: 4px; margin: 0 auto; width: 100%; max-width: 400px; aspect-ratio: 1/1;}
+    .mine-cell { background: #666; display: flex; align-items: center; justify-content: center; font-weight: bold; font-family: monospace !important; cursor: pointer; user-select: none; border-radius: 2px; min-width: 0; min-height: 0; overflow: hidden; line-height: 1; }
     .mine-cell.revealed { background: #222; box-shadow: inset 0 0 5px #000; } .mine-cell.focused { outline: 3px solid var(--game-blue); outline-offset: -3px; background: #888; z-index:10;}
     .mine-c-1 { color: #00d4ff; } .mine-c-2 { color: #1db954; } .mine-c-3 { color: #ff1744; }
 
-    .g2048-grid { position: relative; background: #333; border-radius: 8px; width: 100%; max-width: 400px; aspect-ratio: 1/1; padding: 8px; box-sizing: border-box; margin: 0 auto;}
-    .g2048-cell { position: absolute; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 2em; font-weight: 900; color: #fff; font-family: monospace !important; transition: all 0.15s ease-in-out; }
+    .g2048-grid { position: relative; grid-auto-rows: minmax(0, 1fr); background: #333; border-radius: 8px; width: 100%; max-width: 400px; aspect-ratio: 1/1; padding: 8px; box-sizing: border-box; margin: 0 auto;}
+    .g2048-cell { position: absolute; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 2em; font-weight: 900; color: #fff; font-family: monospace !important; transition: all 0.15s ease-in-out; min-width: 0; min-height: 0; overflow: hidden; line-height: 1; }
 
-    .chat-wrapper { display: flex; flex-direction: column; width: 100%; max-width: 800px; background: #111; border: 1px solid #333; border-radius: 12px; overflow: hidden; height: 60vh; }
-    .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
-    .chat-msg .bubble { background: #222; padding: 10px 15px; border-radius: 12px; width: fit-content; max-width: 80%; border-left: 3px solid var(--primary); word-break: break-word; }
-    .chat-msg.mine { align-items: flex-end; } .chat-msg.mine .bubble { background: rgba(29, 185, 84, 0.15); border-left: none; border-right: 3px solid var(--primary); }
 
     #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 100000; display: flex; flex-direction: column; gap: 10px; pointer-events: none;}
     .toast { background: #fff; color: #000; padding: 12px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
 
-    /* 修復新增：結束畫面、觸控按鈕、離線提示 */
+    /* 修復新增：結束畫面、觸控按鈕 */
     .play-screen { position: relative; }
     .game-over { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 50; width: min(92%, 360px); background: rgba(10,10,10,0.94); border: 2px solid var(--game-yellow); border-radius: 14px; padding: 24px 20px; text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,0.85); }
     .game-over h3 { margin: 0 0 10px; font-size: 1.6em; color: var(--game-yellow); }
     .game-over p { margin: 0 0 18px; color: #ddd; font-weight: bold; line-height: 1.6; }
     .game-over .btn { width: 100%; margin-top: 10px; }
-    .offline-note { color: var(--game-yellow); background: rgba(255,179,0,0.12); border: 1px solid rgba(255,179,0,0.45); border-radius: 8px; padding: 8px 12px; margin: 0 auto 16px; font-weight: bold; font-size: 0.9em; text-align: center; max-width: 600px; }
     .touch-controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; width: 100%; max-width: 420px; user-select: none; -webkit-user-select: none; }
     .touch-dpad { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); gap: 6px; }
     .touch-row { display: flex; gap: 12px; align-items: center; justify-content: center; }
@@ -121,14 +107,11 @@
     .touch-btn.action { min-width: 76px; height: 76px; border-radius: 50%; background: var(--accent); border-color: #fff; font-size: 1em; }
     .touch-btn.wide { min-width: 88px; }
     @media (hover: hover) and (min-width: 901px) { .touch-controls { opacity: 0.45; } .touch-controls:hover { opacity: 1; } }
-    .chat-msg { display: flex; flex-direction: column; }
-    .chat-msg .sender { color: #888; font-size: 0.8em; font-weight: bold; margin-bottom: 4px; }
     .mine-toolbar { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
     .mine-cell { touch-action: none; -webkit-user-select: none; }
     .g2048-grid { touch-action: none; user-select: none; -webkit-user-select: none; border: 2px solid #555; }
     .g2048-bg { background: #1c1c1c; border: 1px solid #4a4a4a; border-radius: 6px; }
     .g2048-cell { pointer-events: none; }
-    .big-click-btn { touch-action: none; -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
 <body>
@@ -162,13 +145,8 @@
               <button style="background:transparent; border:1px solid #555; color:#aaa; border-radius:10px; padding:4px 10px; font-size:0.8em; margin-top:10px; cursor:pointer;" onclick="document.getElementById('player-name-input').value=window.playerName||'';document.getElementById('name-modal').style.display='flex';document.getElementById('player-name-input').focus()">切換帳號</button>
           </div>
           
-          <div class="menu-section">🌐 網路社群區</div>
-          <div class="menu-item active" onclick="window.switchGame(event, 'clicker')">🖱️ 全站連擊大戰</div>
-          <div class="menu-item" onclick="window.switchGame(event, 'tictactoe')">⭕ 井字對戰 (2-4人)</div>
-          <div class="menu-item" onclick="window.switchGame(event, 'chat')">💬 大廳聊天</div>
-          
           <div class="menu-section">🕹️ 經典自訂挑戰 (支援WASD)</div>
-          <div class="menu-item" onclick="window.switchGame(event, 'catch')">⚾ 像素接球</div>
+          <div class="menu-item active" onclick="window.switchGame(event, 'catch')">⚾ 像素接球</div>
           <div class="menu-item" onclick="window.switchGame(event, 'neon')">🚀 3D霓虹閃避</div>
           <div class="menu-item" onclick="window.switchGame(event, 'snake')">🐍 經典貪吃蛇</div>
           <div class="menu-item" onclick="window.switchGame(event, 'mine')">💣 經典踩地雷</div>
@@ -176,38 +154,20 @@
           <div class="menu-item" onclick="window.switchGame(event, 'flappy')">🐦 像素飛鳥</div>
           <div class="menu-item" onclick="window.switchGame(event, 'shooter')">🛸 宇宙戰機</div>
           <div class="menu-item" onclick="window.switchGame(event, 'g2048')">🔢 滑塊 2048</div>
+          <div class="menu-item" onclick="window.switchGame(event, 'tictactoe')">⭕ 井字對戰 (單機)</div>
       </div>
 
       <div class="game-area" id="game-area">
-          <div class="vs-match-bar" id="vs-match-score-bar">
-              <div class="p-score p1"><span class="name" id="p1-name">P1</span><span class="pts" id="p1-score">0</span></div>
-              <div class="p-score p2"><span class="name" id="p2-name">P2</span><span class="pts" id="p2-score">0</span></div>
-              <div class="p-score p3" id="p3-box" style="display:none;"><span class="name" id="p3-name">P3</span><span class="pts" id="p3-score">0</span></div>
-              <div class="p-score p4" id="p4-box" style="display:none;"><span class="name" id="p4-name">P4</span><span class="pts" id="p4-score">0</span></div>
-          </div>
-
           <div id="game-container-wrapper" style="width: 100%; max-width: 800px;">
               </div>
       </div>
   </div>
 
   <script type="module">
-    let initializeApp, getFirestore, doc, setDoc, updateDoc, onSnapshot, serverTimestamp, collection, addDoc, query, orderBy, limit, getDoc, increment;
-    let app, db;
-    try {
-        const withTimeout = (promise) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('firebase timeout')), 6000))]);
-        const fbApp = await withTimeout(import("https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js"));
-        const fbStore = await withTimeout(import("https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js"));
-        initializeApp = fbApp.initializeApp;
-        ({ getFirestore, doc, setDoc, updateDoc, onSnapshot, serverTimestamp, collection, addDoc, query, orderBy, limit, getDoc, increment } = fbStore);
-        const firebaseConfig = { apiKey: "AIzaSyCPNG7FZNOXn-ZmbkysKmAaAeoqr5EImEI", authDomain: "dogfish-website.firebaseapp.com", projectId: "dogfish-website" };
-        app = initializeApp(firebaseConfig); db = getFirestore(app);
-    } catch(e) { db = null; }
-
     // ==========================================
     // 🌟 全域變數與防卡頓核心 🌟
     // ==========================================
-    window.playerName = "訪客"; window.activeGame = 'clicker';
+    window.playerName = "訪客"; window.activeGame = 'catch';
     window.inputState = { up:false, down:false, left:false, right:false, action:false };
     window.currentGameLoop = null; window.currentGameTimer = null;
     window.gameGeneration = 0; window.canvasDragX = {}; window.mineFlagMode = false;
@@ -232,7 +192,6 @@
         document.getElementById('name-modal').style.display='none';
         document.getElementById('ui-name').innerText=i;
         document.getElementById('ui-avatar').innerText=i.charAt(0).toUpperCase();
-        initClickerSync(); initChatSync();
     };
 
     // 統一結束畫面
@@ -288,10 +247,6 @@
     // 🌟 遊戲庫與動態 HTML 生成器 🌟
     // ==========================================
     const gamesData = [
-        { id: 'clicker', title: 'GLOBAL CLICKER', desc: '全站玩家即時累加點擊數！<br>【按鍵】空白鍵 (Space)', type: 'special', cfg: [] },
-        { id: 'tictactoe', title: 'TIC-TAC-TOE', desc: '支援 2 到 4 人的井字棋。<br>【按鍵】WASD 移動游標，空白鍵下棋', type: 'board', cfg: [
-            {id:'p', lbl:'遊玩人數 (2-4)', min:2, max:4, val:2}, {id:'size', lbl:'棋盤大小 (3-8)', min:3, max:8, val:3}, {id:'win', lbl:'連線勝利條件', min:3, max:5, val:3}
-        ]},
         { id: 'catch', title: 'PIXEL CATCH', desc: '接住綠球，避開紅炸彈。<br>【按鍵】A / D 左右移動', type: 'canvas', cfg: [
             {id:'speed', lbl:'物品下落速度', min:2, max:20, val:5}, {id:'pspeed', lbl:'接板移動速度', min:5, max:40, val:18}, {id:'width', lbl:'接板寬度 (px)', min:30, max:200, val:80}, {id:'bomb', lbl:'炸彈出現機率 (%)', min:0, max:80, val:15}, {id:'range', lbl:'物品掉落範圍 (px)', min:50, max:380, val:200}
         ]},
@@ -316,7 +271,9 @@
         { id: 'g2048', title: '2048 PUZZLE', desc: '滑動合併數字。<br>【按鍵】WASD 或 方向鍵滑動', type: 'html', cfg: [
             {id:'size', lbl:'網格大小 (N x N)', min:3, max:8, val:4}
         ]},
-        { id: 'chat', title: 'GLOBAL CHAT', desc: '世界廣播大廳', type: 'html', cfg: [] }
+        { id: 'tictactoe', title: 'TIC-TAC-TOE', desc: '單機輪流下棋，支援 2 到 4 人。<br>【按鍵】WASD 移動游標，空白鍵下棋', type: 'board', cfg: [
+            {id:'p', lbl:'遊玩人數 (2-4)', min:2, max:4, val:2}, {id:'size', lbl:'棋盤大小 (3-8)', min:3, max:8, val:3}, {id:'win', lbl:'連線勝利條件', min:3, max:5, val:3}
+        ]}
     ];
 
     function touchControlsHTML(id) {
@@ -336,10 +293,10 @@
     function renderGamesDOM() {
         let html = '';
         gamesData.forEach(g => {
-            html += `<div id="game-${g.id}" class="game-panel ${g.id==='clicker'?'active':''}">`;
+            html += `<div id="game-${g.id}" class="game-panel ${g.id==='catch'?'active':''}">`;
             
             // Setup Screen
-            html += `<div class="setup-screen" id="setup-${g.id}" ${['clicker','chat'].includes(g.id) ? 'style="display:none;"' : ''}>`;
+            html += `<div class="setup-screen" id="setup-${g.id}">`;
             html += `<h2 class="game-title">${g.title}</h2><div class="game-desc">${g.desc}</div>`;
             
             if(g.cfg.length > 0) {
@@ -351,19 +308,14 @@
             }
 
             if(g.id === 'tictactoe') {
-                html += `<button class="btn btn-green" style="width:100%; max-width:400px; margin-bottom:15px;" onclick="window.startLocalTtt()">🤝 單機開始</button><div style="width:100%; max-width:400px; background:#222; padding:15px; border-radius:8px; box-sizing:border-box;"><button class="btn btn-blue" style="width:100%; margin-bottom:10px;" onclick="window.createTttRoom()">🌐 建立連線房 (套用設定)</button><div style="display:flex; gap:10px;"><input type="text" id="ttt-room-input" class="input-box" placeholder="6碼代號"><button class="btn btn-green" onclick="window.joinTttRoom()">加入</button></div></div>`;
-            } else if (g.id !== 'chat' && g.id !== 'clicker') {
+                html += `<button class="btn btn-green" style="width:100%; max-width:400px;" onclick="window.startLocalTtt()">🤝 單機開始</button>`;
+            } else {
                 html += `<button class="btn btn-green" style="width:100%; max-width:400px;" onclick="window.startGame('${g.id}')">🚀 載入設定並開始</button>`;
             }
             html += `</div>`; // end setup
 
             // Play Screen
-            html += `<div class="play-screen ${g.id==='clicker'?'active':''}" id="play-${g.id}">`;
-            if(g.id === 'chat') {
-                html += `<h2 class="game-title">${g.title}</h2><div class="game-desc">${g.desc}</div><div class="offline-note" id="chat-status" style="display:none;"></div><div class="chat-wrapper"><div class="chat-messages" id="chat-messages-container"></div><div style="padding: 15px; background: #1a1a1a; border-top: 1px solid #333; display: flex; gap: 10px;"><input type="text" id="chat-input" class="input-box" placeholder="說點什麼..." maxlength="200" onkeypress="if(event.key === 'Enter') window.sendChatMessage()"><button class="btn btn-green" onclick="window.sendChatMessage()">發送</button></div></div>`;
-            } else if (g.id === 'clicker') {
-                html += `<h2 class="game-title">${g.title}</h2><div class="game-desc">${g.desc}</div><div class="offline-note" id="clicker-status" style="display:none;"></div><div class="clicker-wrapper"><div class="global-score" id="clicker-score">0</div><div class="big-click-btn" id="main-click-btn" onpointerdown="window.doClick(event)">PUSH</div></div>`;
-            } else {
+            html += `<div class="play-screen" id="play-${g.id}">`;
                 html += `<div class="game-score-board">`;
                 if(g.id === 'tictactoe') html += `<span id="ttt-status">等待中</span>`;
                 else if(g.id === 'mine') html += `<span>🚩 旗幟: <span id="mine-flags">0</span></span>`;
@@ -380,7 +332,6 @@
                 html += touchControlsHTML(g.id);
                 html += `<div class="game-over" id="over-${g.id}" style="display:none;"><h3 class="over-title">遊戲結束</h3><p class="over-detail"></p><button type="button" class="btn btn-green over-continue" style="display:none;" onclick="window.hideGameOver('${g.id}')">繼續挑戰</button><button type="button" class="btn btn-green" onclick="window.restartGame('${g.id}')">再來一局</button><button type="button" class="btn btn-blue" onclick="window.backToSetup('${g.id}')">返回設定</button></div>`;
                 if(g.id === 'tictactoe') html += `<button class="btn btn-red" id="ttt-restart-btn" style="margin-top:20px; display:none;" onclick="window.startLocalTtt()">再來一局</button>`;
-            }
             html += `</div></div>`; // end play / panel
         });
         document.getElementById('game-container-wrapper').innerHTML = html;
@@ -402,7 +353,6 @@
         if(c==='Space') window.inputState.action = true;
         let playActive = (id) => { let el = document.getElementById('play-' + id); return el && el.classList.contains('active'); };
 
-        if (window.activeGame === 'clicker' && c === 'Space' && !e.repeat) window.doClick({clientX: window.innerWidth/2, clientY: window.innerHeight/2});
         if (window.activeGame === 'tictactoe' && playActive('tictactoe') && window.tttLocalStatus === 'playing') { if(k==='w'||k==='arrowup') window.moveTttCursor(-1,0); if(k==='s'||k==='arrowdown') window.moveTttCursor(1,0); if(k==='a'||k==='arrowleft') window.moveTttCursor(0,-1); if(k==='d'||k==='arrowright') window.moveTttCursor(0,1); if(c==='Space' && !e.repeat) window.actionTttCursor(); }
         if (window.activeGame === 'mine' && playActive('mine') && window.moveMineCursor) { if(k==='w'||k==='arrowup') window.moveMineCursor(-1,0); if(k==='s'||k==='arrowdown') window.moveMineCursor(1,0); if(k==='a'||k==='arrowleft') window.moveMineCursor(0,-1); if(k==='d'||k==='arrowright') window.moveMineCursor(0,1); if(c==='Space' && !e.repeat) window.actionMineCursor('reveal'); if(k==='f' && !e.repeat) window.actionMineCursor('flag'); }
         if (window.activeGame === 'snake' && playActive('snake') && window.changeSnakeDir) { if(k==='w'||k==='arrowup') window.changeSnakeDir(0,-1); if(k==='s'||k==='arrowdown') window.changeSnakeDir(0,1); if(k==='a'||k==='arrowleft') window.changeSnakeDir(-1,0); if(k==='d'||k==='arrowright') window.changeSnakeDir(1,0); }
@@ -438,19 +388,12 @@
         document.getElementById(`game-${id}`).classList.add('active');
         window.activeGame = id; window.closeSidebar();
         let setup = document.getElementById(`setup-${id}`), play = document.getElementById(`play-${id}`);
-        if(id === 'clicker' || id === 'chat') {
-            if(setup) setup.style.display = 'none';
-            if(play) play.classList.add('active');
-            if(id === 'clicker') initClickerSync(); else initChatSync();
-        } else {
-            if(setup) setup.style.display = 'flex';
-            if(play) play.classList.remove('active');
-        }
+        if(setup) setup.style.display = 'flex';
+        if(play) play.classList.remove('active');
     };
 
     window.startGame = function(id) {
         if(id === 'tictactoe') { window.startLocalTtt(); return; }
-        if(id === 'clicker' || id === 'chat') { window.switchGame(null, id); return; }
         window.stopAllGames();
         document.getElementById(`setup-${id}`).style.display='none';
         document.getElementById(`play-${id}`).classList.add('active');
@@ -460,102 +403,23 @@
 
     window.backToSetup = function(id) {
         window.stopAllGames();
-        if(id === 'clicker' || id === 'chat') { document.getElementById(`play-${id}`).classList.add('active'); return; }
         document.getElementById(`play-${id}`).classList.remove('active');
         document.getElementById(`setup-${id}`).style.display='flex';
     };
     window.getVal = function(g, p) { let el = document.getElementById(`cfg-${g}-${p}`); return el ? parseFloat(el.value) : 0; };
 
     // ==========================================
-    // 1. Clicker 全站連擊 (Firebase，離線可本機計數)
-    // ==========================================
-    let clickDebounce = false;
-    let clickerSyncStarted = false, clickerOnline = false, localClickCount = 0;
-    const clickDocRef = db ? doc(db, "arcade_games", "global_clicker") : null;
-    function setClickerStatus(msg) { let el = document.getElementById('clicker-status'); if(el) { el.innerText = msg || ''; el.style.display = msg ? 'block' : 'none'; } }
-    function setChatStatus(msg) { let el = document.getElementById('chat-status'); if(el) { el.innerText = msg || ''; el.style.display = msg ? 'block' : 'none'; } }
-    async function initClickerSync() {
-        if(clickerSyncStarted) return; clickerSyncStarted = true;
-        setClickerStatus('連線中…');
-        if(!db || !clickDocRef) { setClickerStatus('⚠️ 目前離線：連擊先在本機計數，連上網路後重新整理即可同步全站總分。'); return; }
-        try {
-            const snap = await getDoc(clickDocRef);
-            if(!snap.exists()) { try { await setDoc(clickDocRef, { total: 0 }); } catch(e) {} }
-            onSnapshot(clickDocRef, (snapDoc) => {
-                clickerOnline = true; setClickerStatus('');
-                if(snapDoc.exists()) { let el = document.getElementById('clicker-score'); if(el) { el.innerText = Number(snapDoc.data().total || 0).toLocaleString(); el.style.transform='scale(1.1)'; setTimeout(()=>el.style.transform='scale(1)', 100); } }
-            }, (err) => { clickerOnline = false; setClickerStatus('⚠️ 連不上全站計數：先在本機計數，稍後重新整理再試。'); });
-        } catch(e) { clickerOnline = false; setClickerStatus('⚠️ 連不上全站計數：先在本機計數，稍後重新整理再試。'); }
-    }
-    window.doClick = function(e) {
-        if(clickDebounce) return; clickDebounce = true; setTimeout(() => clickDebounce = false, 50);
-        const particle = document.createElement('div'); particle.style.position = 'fixed'; particle.style.color = '#fff'; particle.style.fontSize = '2em'; particle.style.fontWeight = '900'; particle.style.pointerEvents = 'none'; particle.style.zIndex = '9999'; particle.innerText = '+1'; particle.style.left = `${((e && e.clientX) || window.innerWidth/2) - 10}px`; particle.style.top = `${((e && e.clientY) || window.innerHeight/2) - 20}px`; document.body.appendChild(particle); particle.animate([{opacity:1, transform:'translateY(0) scale(1)'}, {opacity:0, transform:'translateY(-150px) scale(1.5)'}], {duration: 800, easing: 'ease-out'}).onfinish = () => particle.remove();
-        localClickCount++;
-        let el = document.getElementById('clicker-score');
-        if(!clickerOnline && el) el.innerText = localClickCount.toLocaleString();
-        if(db && clickDocRef) {
-            updateDoc(clickDocRef, { total: increment(1) }).catch(() => {
-                // 文件可能還不存在，先建立再加一；仍失敗就轉本機計數
-                setDoc(clickDocRef, { total: localClickCount }, { merge: true }).catch(() => { clickerOnline = false; setClickerStatus('⚠️ 連不上全站計數：先在本機計數，稍後重新整理再試。'); if(el) el.innerText = localClickCount.toLocaleString(); });
-            });
-        }
-    };
-
-    // ==========================================
-    // 2. Chat (Firebase，訊息以 textContent 渲染防 XSS)
-    // ==========================================
-    let chatSyncStarted = false, chatOnline = false;
-    function renderChatMessages(msgs) {
-        const box = document.getElementById('chat-messages-container'); if(!box) return;
-        box.innerHTML = '';
-        if(!msgs.length) { let empty = document.createElement('div'); empty.style.color = '#888'; empty.style.fontWeight = 'bold'; empty.innerText = chatOnline ? '還沒有訊息，來打聲招呼吧！' : '目前離線，訊息載入不了。'; box.appendChild(empty); return; }
-        msgs.forEach(m => {
-            let isMine = m.sender === window.playerName;
-            let wrap = document.createElement('div'); wrap.className = 'chat-msg' + (isMine ? ' mine' : '');
-            if(!isMine) { let sender = document.createElement('div'); sender.className = 'sender'; sender.textContent = String(m.sender || '訪客'); wrap.appendChild(sender); }
-            let bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = String(m.text || '');
-            wrap.appendChild(bubble); box.appendChild(wrap);
-        });
-        box.scrollTop = box.scrollHeight;
-    }
-    function initChatSync() {
-        if(chatSyncStarted) return; chatSyncStarted = true;
-        if(!db) { setChatStatus('⚠️ 目前離線：聊天室連不上，稍後重新整理再試。'); renderChatMessages([]); return; }
-        setChatStatus('連線中…');
-        try {
-            const q = query(collection(db, "arcade_chat"), orderBy("timestamp", "desc"), limit(30));
-            onSnapshot(q, (snapshot) => {
-                chatOnline = true; setChatStatus('');
-                let msgs = []; snapshot.forEach(d => { msgs.push(d.data()); }); msgs.reverse();
-                renderChatMessages(msgs);
-            }, (err) => { chatOnline = false; setChatStatus('⚠️ 聊天室連不上：訊息可能無法載入或送出，稍後重新整理再試。'); });
-        } catch(e) { chatOnline = false; setChatStatus('⚠️ 聊天室連不上：訊息可能無法載入或送出，稍後重新整理再試。'); }
-    }
-    window.sendChatMessage = async function() {
-        const input = document.getElementById('chat-input'); if(!input) return;
-        const text = input.value.trim(); if(!text) { window.simpleToast('請先輸入訊息'); input.focus(); return; }
-        if(!db) { window.simpleToast('目前離線，訊息送不出去'); setChatStatus('⚠️ 目前離線：聊天室連不上，稍後重新整理再試。'); return; }
-        input.value = '';
-        try {
-            await addDoc(collection(db, "arcade_chat"), { sender: window.playerName, text: text, timestamp: serverTimestamp() });
-        } catch(e) {
-            input.value = text;
-            window.simpleToast('訊息送出失敗，請檢查網路後再試');
-            setChatStatus('⚠️ 訊息送出失敗：請檢查網路後再按一次發送。');
-        }
-    };
-
-    // ==========================================
-    // 3. TicTacToe (單機 + 連線房，WASD 游標 / 觸控)
+    // 1. TicTacToe (單機，WASD 游標 / 觸控)
     // ==========================================
     window.tttR = 0; window.tttC = 0;
-    window.tttLocalBoard = null; window.tttLocalStatus = 'idle'; window.tttMode = 'local';
-    window.tttRoomCode = null; window.tttRoomUnsub = null; window.tttMySymbol = null;
+    window.tttLocalBoard = null; window.tttLocalStatus = 'idle';
     const tttSyms = ['X', 'O', 'T', 'S']; const tttLbls = ['X', 'O', '△', '□'];
 
     window.renderTttBoard = function(arr, size) {
         const board = document.getElementById('ttt-board'); if(!board || !arr) return;
-        board.style.gridTemplateColumns = `repeat(${size}, 1fr)`; board.innerHTML = '';
+        board.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+        board.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+        board.innerHTML = '';
         for(let i=0; i<size*size; i++) {
             let val = arr[i] || "";
             let cell = document.createElement('div');
@@ -586,8 +450,6 @@
         let rb = document.getElementById('ttt-restart-btn'); if(rb) rb.style.display = 'none';
     }
     window.startLocalTtt = function() {
-        if(window.tttRoomUnsub) { window.tttRoomUnsub(); window.tttRoomUnsub = null; }
-        window.tttMode = 'local'; window.tttRoomCode = null;
         showTttPlay();
         let size = Math.round(window.getVal('tictactoe', 'size')) || 3;
         let pCount = Math.round(window.getVal('tictactoe', 'p')) || 2;
@@ -608,9 +470,7 @@
         if(window.tttLocalStatus === 'playing') {
             let sym = window.tttActivePlayers[window.tttLocalTurnIdx];
             let lbl = tttLbls[tttSyms.indexOf(sym)] || sym;
-            stEl.innerText = window.tttMode === 'online'
-                ? (sym === window.tttMySymbol ? `👉 輪到你（${lbl}）` : `⏳ 等待 ${lbl} 下棋…`)
-                : `👉 輪到 ${lbl}`;
+            stEl.innerText = `👉 輪到 ${lbl}`;
         } else if(window.tttLocalStatus === 'draw') stEl.innerText = "🤝 平手！";
         else { let wSym = String(window.tttLocalStatus).split('_')[0]; stEl.innerText = `🏆 ${tttLbls[tttSyms.indexOf(wSym)] || wSym} 贏了！`; }
     }
@@ -620,22 +480,13 @@
         let rb = document.getElementById('ttt-restart-btn'); if(rb) rb.style.display = 'block';
         tttStatusText();
         if(window.tttLocalStatus === 'draw') window.showGameOver('tictactoe', '🤝 平手！', '棋盤下滿了，誰也沒連成線。');
-        else { let wSym = String(window.tttLocalStatus).split('_')[0]; window.showGameOver('tictactoe', '🏆 ' + (tttLbls[tttSyms.indexOf(wSym)] || wSym) + ' 贏了！', window.tttMode === 'online' ? '連線對戰結束。' : '單機對戰結束。'); }
+        else { let wSym = String(window.tttLocalStatus).split('_')[0]; window.showGameOver('tictactoe', '🏆 ' + (tttLbls[tttSyms.indexOf(wSym)] || wSym) + ' 贏了！', '單機對戰結束。'); }
         return true;
     }
-    window.playTttMove = async function(idx) {
+    window.playTttMove = function(idx) {
         if(!window.tttLocalBoard || window.tttLocalStatus !== "playing" || window.tttLocalBoard[idx] !== "") return;
         let size = window.tttBoardSize || 3, winReq = window.tttWinReq || 3;
         let sym = window.tttActivePlayers[window.tttLocalTurnIdx];
-        if(window.tttMode === 'online') {
-            if(sym !== window.tttMySymbol) { window.simpleToast('還沒輪到你'); return; }
-            let board = window.tttLocalBoard.slice(); board[idx] = sym;
-            let status = checkTttWin(board, size, winReq);
-            let nextIdx = status === 'playing' ? (window.tttLocalTurnIdx + 1) % window.tttActivePlayers.length : window.tttLocalTurnIdx;
-            try { await updateDoc(doc(db, "ttt_rooms", window.tttRoomCode), { board: board, turnIdx: nextIdx, status: status }); }
-            catch(e) { window.simpleToast('下棋同步失敗，請檢查網路'); }
-            return;
-        }
         window.tttLocalBoard[idx] = sym;
         window.tttLocalStatus = checkTttWin(window.tttLocalBoard, size, winReq);
         if(window.tttLocalStatus === "playing") window.tttLocalTurnIdx = (window.tttLocalTurnIdx + 1) % window.tttActivePlayers.length;
@@ -644,56 +495,9 @@
     };
     function checkTttWin(b, size, streak) { function checkLine(dr, dc) { for(let r=0; r<size; r++) { for(let c=0; c<size; c++) { let v = b[r*size+c]; if(!v) continue; let ok = true; for(let i=1; i<streak; i++) { let nr=r+dr*i, nc=c+dc*i; if(nr<0||nr>=size||nc<0||nc>=size || b[nr*size+nc]!==v) { ok=false; break; } } if(ok) return v; }} return null; } let w = checkLine(0,1) || checkLine(1,0) || checkLine(1,1) || checkLine(1,-1); if(w) return w + "_won"; if(!b.includes("")) return "draw"; return "playing"; }
 
-    // 連線房（Firestore）：建立者為 X，加入者依序取得符號
-    function subscribeTttRoom(code) {
-        if(window.tttRoomUnsub) window.tttRoomUnsub();
-        window.tttRoomUnsub = onSnapshot(doc(db, "ttt_rooms", code), (snap) => {
-            if(!snap.exists()) { window.simpleToast('房間不存在或已被刪除'); return; }
-            let d = snap.data();
-            window.tttBoardSize = d.size; window.tttWinReq = d.winReq;
-            window.tttLocalBoard = d.board; window.tttActivePlayers = d.players;
-            window.tttLocalTurnIdx = d.turnIdx; window.tttLocalStatus = d.status;
-            window.renderTttBoard(window.tttLocalBoard, d.size);
-            document.getElementById('ttt-board').classList.toggle('active', d.status === 'playing');
-            if(!tttFinishIfEnded()) tttStatusText();
-        }, () => window.simpleToast('連線房同步失敗，請檢查網路'));
-    }
-    window.createTttRoom = async function() {
-        if(!db) { window.simpleToast('目前離線，無法建立連線房，先玩單機吧'); return; }
-        let size = Math.round(window.getVal('tictactoe', 'size')) || 3;
-        let pCount = Math.round(window.getVal('tictactoe', 'p')) || 2;
-        let code = Math.random().toString(36).slice(2, 8).toUpperCase();
-        try {
-            await setDoc(doc(db, "ttt_rooms", code), { board: Array(size*size).fill(""), size: size, winReq: Math.min(Math.round(window.getVal('tictactoe','win')) || 3, size), players: tttSyms.slice(0, pCount), joined: 1, turnIdx: 0, status: 'playing', host: window.playerName, createdAt: serverTimestamp() });
-            window.tttMode = 'online'; window.tttRoomCode = code; window.tttMySymbol = 'X';
-            window.tttR = Math.floor(size/2); window.tttC = Math.floor(size/2);
-            showTttPlay(); subscribeTttRoom(code);
-            window.simpleToast('房間代號：' + code + '（你是 X，把代號給朋友加入）');
-            document.getElementById('ttt-status').innerText = '房間 ' + code + '，你是 X';
-        } catch(e) { window.simpleToast('建立房間失敗，請檢查網路後再試'); }
-    };
-    window.joinTttRoom = async function() {
-        if(!db) { window.simpleToast('目前離線，無法加入連線房，先玩單機吧'); return; }
-        let code = (document.getElementById('ttt-room-input').value || '').trim().toUpperCase();
-        if(!code) { window.simpleToast('請先輸入 6 碼房間代號'); return; }
-        try {
-            let ref = doc(db, "ttt_rooms", code);
-            let snap = await getDoc(ref);
-            if(!snap.exists()) { window.simpleToast('找不到這個房間代號'); return; }
-            let d = snap.data();
-            let joined = d.joined || 1;
-            if(joined >= d.players.length) { window.simpleToast('這個房間已經滿了'); return; }
-            window.tttMySymbol = d.players[joined];
-            await updateDoc(ref, { joined: joined + 1 });
-            window.tttMode = 'online'; window.tttRoomCode = code;
-            window.tttR = Math.floor(d.size/2); window.tttC = Math.floor(d.size/2);
-            showTttPlay(); subscribeTttRoom(code);
-            window.simpleToast('已加入房間 ' + code + '，你是 ' + (tttLbls[tttSyms.indexOf(window.tttMySymbol)] || window.tttMySymbol));
-        } catch(e) { window.simpleToast('加入房間失敗，請檢查網路後再試'); }
-    };
 
     // ==========================================
-    // 4. Catch
+    // 2. Catch
     // ==========================================
     window.init_catch = function() {
         const cvs = document.getElementById('catch-canvas'); const ctx = cvs.getContext('2d');
@@ -844,7 +648,10 @@
         let h = Math.round(window.getVal('mine','h')) || 10;
         let mC = Math.min(Math.round(window.getVal('mine','c')) || 15, w*h - 1);
         const g = document.getElementById('mine-board');
-        g.style.gridTemplateColumns = `repeat(${w}, 1fr)`; g.innerHTML = '';
+        g.style.gridTemplateColumns = `repeat(${w}, minmax(0, 1fr))`;
+        g.style.gridTemplateRows = `repeat(${h}, minmax(0, 1fr))`;
+        g.style.aspectRatio = w + ' / ' + h;
+        g.innerHTML = '';
         let flagsLeft = mC, go = false, revealedCount = 0;
         window.mineR = Math.floor(h/2); window.mineC = Math.floor(w/2);
         window.mineFlagMode = false;
@@ -1144,8 +951,8 @@
         let b = Array(size*size).fill(0); let score = 0, over = false, won2048 = false;
         const grid = document.getElementById('g2048-board');
         grid.style.display = 'grid';
-        grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
-        grid.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+        grid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+        grid.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
         grid.style.gap = '8px';
         grid.innerHTML = ''; let cells = [];
         for(let i=0; i<size*size; i++) {
@@ -1215,7 +1022,6 @@
             document.getElementById('name-modal').style.display='none';
             document.getElementById('ui-name').innerText=n;
             document.getElementById('ui-avatar').innerText=n.charAt(0).toUpperCase();
-            initClickerSync(); initChatSync();
         } else {
             document.getElementById('name-modal').style.display='flex';
         }
