@@ -365,11 +365,11 @@
         [1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1]
     ];
     let map = START_MAP.map(row => row.slice());
-    let player = { x: 60, y: 60, w: 20, h: 20, speed: 4 };
+    let player = { x: 50, y: 50, w: 20, h: 20, speed: 4 };
     let particles = [];
     function resetGame() {
         map = START_MAP.map(row => row.slice());
-        player.x = 60; player.y = 60; particles = []; won = false; screenShake = 0;
+        player.x = 50; player.y = 50; particles = []; won = false; screenShake = 0;
         document.getElementById('game-hud').innerText = '用手機搖桿移動（或鍵盤 WASD）・搖手機震碎身邊巨石・走到 🧰 寶箱過關';
     }
     function createParticles(x, y) {
@@ -389,7 +389,8 @@
         }
     }
     function checkWall(newX, newY) {
-        const points = [ {x:newX,y:newY}, {x:newX+player.w,y:newY}, {x:newX,y:newY+player.h}, {x:newX+player.w,y:newY+player.h} ];
+        // 用內縮 1px 的四角判斷，避免剛好貼齊格線時被隔壁牆誤判卡死
+        const points = [ {x:newX,y:newY}, {x:newX+player.w-1,y:newY}, {x:newX,y:newY+player.h-1}, {x:newX+player.w-1,y:newY+player.h-1} ];
         for(const p of points) {
             const c = Math.floor(p.x / TILE_SIZE), r = Math.floor(p.y / TILE_SIZE);
             if(r < 0 || r >= map.length || c < 0 || c >= map[0].length) return true;
