@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dogfish Lab | 跨裝置感測器實驗室</title>
   <style>
-    :root { --primary: #1db954; --game-blue: #00d4ff; --accent: #ff1744; --font-main: 'Microsoft JhengHei', sans-serif; }
+    :root { --primary: #1db954; --game-blue: #00d4ff; --accent: #ff1744; --game-yellow: #ffb300; --font-main: 'Microsoft JhengHei', sans-serif; }
     * { font-family: var(--font-main) !important; box-sizing: border-box; }
     body { background: #050505; color: #fff; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow: hidden; }
     
@@ -22,12 +22,12 @@
     .menu-item.active { background: #222; color: var(--game-blue); border-left-color: var(--game-blue); }
     
     /* 右側主區 */
-    .main-area { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; }
+    .main-area { flex: 1; min-width: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; position: relative; overflow-y: auto; overflow-x: hidden; }
     .panel { display: none; width: 100%; max-width: 600px; background: #111; border: 1px solid #333; border-radius: 12px; padding: 30px; text-align: center; }
     .panel.active { display: block; }
     
     .btn { padding: 12px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-bottom: 10px; font-size: 1.1em; }
-    .btn-green { background: var(--primary); color: #000; } .btn-blue { background: var(--game-blue); color: #000; }
+    .btn-green { background: var(--primary); color: #000; } .btn-blue { background: var(--game-blue); color: #000; } .btn-red { background: var(--accent); color: #fff; } .btn:disabled { opacity: .5; cursor: wait; }
     .input-box { background: #000; border: 2px solid #333; color: #fff; padding: 12px; border-radius: 8px; width: 100%; text-align: center; margin-bottom: 10px; font-size: 1.2em; letter-spacing: 2px; }
 
     /* 🏎️ 1. 陀螺儀賽車 */
@@ -38,21 +38,34 @@
     .touchpad-area { width: 100%; height: 300px; background: #222; border: 2px dashed #555; border-radius: 12px; margin-top: 20px; position: relative; touch-action: none; }
     .custom-cursor { width: 20px; height: 20px; background: var(--game-blue); border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 15px var(--game-blue); transition: left 0.05s, top 0.05s; }
     
-    /* 🎮 4. 虛擬搖桿 */
+    /* 🎮 3. 虛擬搖桿 */
     .joystick-base { width: 150px; height: 150px; background: #222; border-radius: 50%; margin: 20px auto; position: relative; touch-action: none; border: 2px solid #444; }
     .joystick-stick { width: 60px; height: 60px; background: var(--primary); border-radius: 50%; position: absolute; top: 45px; left: 45px; pointer-events: none; }
     .ship-visual { width: 40px; height: 40px; background: #fff; clip-path: polygon(50% 0%, 0% 100%, 100% 100%); position: absolute; top: 50%; left: 50%; transition: 0.1s; }
 
-    /* 🔦 5. 光影光劍 */
+    /* 🔦 4. 光影光劍 */
     .saber-hilt { width: 30px; height: 100px; background: #666; border-radius: 0 0 10px 10px; margin: 0 auto; position: relative; }
     .saber-blade { width: 20px; height: 0px; background: #0f0; box-shadow: 0 0 20px #0f0; position: absolute; bottom: 100%; left: 5px; border-radius: 10px 10px 0 0; transition: height 0.2s ease-out, background 0.2s, box-shadow 0.2s; }
     
-    /* 🎙️ 7. 吹力感應 */
+    /* 🎙️ 5. 吹力感應 */
     .balloon { width: 100px; height: 120px; background: var(--accent); border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; margin: 50px auto 0; transition: transform 0.1s ease-out; }
 
     #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;}
     .toast { background: #fff; color: #000; padding: 12px 20px; border-radius: 8px; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
     .status-text { color: var(--game-yellow); font-weight: bold; margin-bottom: 10px; display: block; }
+    #room-code-display { overflow-wrap: anywhere; }
+
+    /* 手機 RWD：選單改上方橫向捲動列，主區全寬 */
+    @media (max-width: 768px) {
+        .lab-container { flex-direction: column; }
+        .sidebar { width: 100%; flex-shrink: 0; display: flex; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 8px; border-right: none; border-bottom: 1px solid #333; -webkit-overflow-scrolling: touch; }
+        .menu-item { flex: 0 0 auto; white-space: nowrap; padding: 10px 14px; border-left: none; border-bottom: 3px solid transparent; border-radius: 8px; }
+        .menu-item.active { border-bottom-color: var(--game-blue); }
+        .main-area { width: 100%; padding: 14px; }
+        .panel { max-width: 100%; padding: 20px 16px; }
+        .navbar { padding: 0 12px; }
+        .logo { font-size: 1em; }
+    }
   </style>
 </head>
 <body>
@@ -65,19 +78,19 @@
 
   <div class="lab-container">
       <div class="sidebar">
-          <div class="menu-item active" onclick="switchLab('setup')">⚙️ 連線配對中心</div>
-          <div class="menu-item" onclick="switchLab('gyro')">🏎️ 1. 陀螺儀賽車</div>
-          <div class="menu-item" onclick="switchLab('touchpad')">🖲️ 2. 軌跡滑鼠板</div>
-          <div class="menu-item" onclick="switchLab('joystick')">🎮 4. 虛擬搖桿</div>
-          <div class="menu-item" onclick="switchLab('light')">🔦 5. 光影光劍</div>
-          <div class="menu-item" onclick="switchLab('blow')">🎙️ 7. 吹力感應</div>
+          <div class="menu-item active" data-lab=\"setup\" onclick=\"switchLab('setup', this)\">⚙️ 連線配對中心</div>
+          <div class="menu-item" data-lab=\"gyro\" onclick=\"switchLab('gyro', this)\">🏎️ 1. 陀螺儀賽車</div>
+          <div class="menu-item" data-lab=\"touchpad\" onclick=\"switchLab('touchpad', this)\">🖲️ 2. 軌跡滑鼠板</div>
+          <div class="menu-item" data-lab=\"joystick\" onclick=\"switchLab('joystick', this)\">🎮 3. 虛擬搖桿</div>
+          <div class="menu-item" data-lab=\"light\" onclick=\"switchLab('light', this)\">🔦 4. 光影光劍</div>
+          <div class="menu-item" data-lab=\"blow\" onclick=\"switchLab('blow', this)\">🎙️ 5. 吹力感應</div>
       </div>
 
       <div class="main-area">
           
           <div id="lab-setup" class="panel active">
               <h2 style="color:var(--game-blue);">實驗室連線中心</h2>
-              <p style="color:#aaa; font-size:0.9em;">先在此建立 P2P WebRTC 數據通道，再切換左側功能。</p>
+              <p style="color:#aaa; font-size:0.9em;">先在此建立 P2P WebRTC 數據通道，再切換功能選單。</p>
               
               <div style="background:#222; padding:20px; border-radius:8px; margin-bottom:20px;">
                   <h3 style="margin-top:0; color:var(--primary);">📱 手機端 (發送感測數據)</h3>
@@ -87,10 +100,11 @@
 
               <div style="background:#222; padding:20px; border-radius:8px;">
                   <h3 style="margin-top:0; color:var(--game-blue);">🖥️ 電腦端 (接收渲染畫面)</h3>
-                  <input type="text" id="room-input" class="input-box" placeholder="輸入6碼房號" maxlength="6">
+                  <input type="text" id="room-input" class="input-box" placeholder="輸入6碼房號" maxlength="6" inputmode="numeric" autocomplete="off">
                   <button class="btn btn-blue" onclick="joinRoom()">連接手機設備</button>
               </div>
               <span id="conn-status" class="status-text" style="margin-top:20px;">狀態：未連線</span>
+              <button class="btn btn-red" id="btn-reset-conn" onclick="resetConnection()" style="display:none;">中斷連線 / 重置配對</button>
           </div>
 
           <div id="lab-gyro" class="panel">
@@ -156,25 +170,34 @@
 
     window.simpleToast = function(msg) { const c = document.getElementById('toast-container'); const t = document.createElement('div'); t.className = 'toast'; t.innerText = msg; c.appendChild(t); setTimeout(() => t.remove(), 3000); };
 
-    window.switchLab = function(id) {
-        document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
-        event.currentTarget.classList.add('active');
-        document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+    let unsubscribers = []; let pendingIceCandidates = []; let remoteDescriptionReady = false;
+    let connectionGeneration = 0; let busy = false;
+
+    function setStatus(text, color) {
+        const el = document.getElementById('conn-status');
+        el.innerText = text; el.style.color = color || 'var(--game-yellow)';
+        document.getElementById('btn-reset-conn').style.display = (role || peerConnection) ? 'block' : 'none';
+    }
+    function failStatus(msg) { setStatus('❌ 狀態：' + msg, 'var(--accent)'); window.simpleToast(msg); }
+
+    function applyRoleUI() {
+        const isReceiver = role === 'receiver';
+        document.getElementById('demo-cursor').style.display = isReceiver ? 'block' : 'none';
+        document.getElementById('joy-base').style.display = isReceiver ? 'none' : 'block';
+        document.getElementById('joy-screen').style.display = isReceiver ? 'block' : 'none';
+    }
+
+    window.switchLab = function(id, el) {
+        document.querySelectorAll('.menu-item').forEach(item => item.classList.toggle('active', item === el || (!el && item.dataset.lab === id)));
+        document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
         document.getElementById(`lab-${id}`).classList.add('active');
         currentLab = id;
-
-        // UI 自適應：如果是電腦端(Receiver)，隱藏手機控制盤，顯示大螢幕
-        if(role === 'receiver') {
-            if(id === 'touchpad') document.getElementById('demo-cursor').style.display = 'block';
-            if(id === 'joystick') { document.getElementById('joy-base').style.display = 'none'; document.getElementById('joy-screen').style.display = 'block'; }
-        }
-        
-        // 感測器啟動開關
+        applyRoleUI();
         if(role === 'sender') {
             if(id === 'gyro') startGyro(); else stopGyro();
             if(id === 'light') startLight(); else stopLight();
             if(id === 'blow') startBlow(); else stopBlow();
-        }
+        } else { stopGyro(); stopLight(); stopBlow(); }
     };
 
     // ==========================================
@@ -182,72 +205,153 @@
     // ==========================================
     const rtcConfig = { iceServers: [{ urls: ['stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }] };
 
+    function cleanupConnection() {
+        connectionGeneration++;
+        unsubscribers.forEach(fn => { try { fn(); } catch(e) {} }); unsubscribers = [];
+        if(dataChannel) { try { dataChannel.close(); } catch(e) {} dataChannel = null; }
+        if(peerConnection) { try { peerConnection.close(); } catch(e) {} peerConnection = null; }
+        pendingIceCandidates = []; remoteDescriptionReady = false;
+        role = null; roomId = null;
+        stopGyro(); stopLight(); stopBlow(); applyRoleUI();
+    }
+
+    window.resetConnection = function() {
+        cleanupConnection();
+        document.getElementById('room-code-display').innerText = '------';
+        setStatus('狀態：未連線');
+        window.simpleToast('已中斷連線，可重新配對');
+    };
+
+    async function queueOrAddIce(candidate) {
+        if(!peerConnection) return;
+        if(!remoteDescriptionReady) { pendingIceCandidates.push(candidate); return; }
+        try { await peerConnection.addIceCandidate(new RTCIceCandidate(candidate)); } catch(e) { console.warn('ICE candidate 加入失敗', e); }
+    }
+    async function flushIceQueue() {
+        remoteDescriptionReady = true;
+        const queued = pendingIceCandidates; pendingIceCandidates = [];
+        for(const c of queued) { try { await peerConnection.addIceCandidate(new RTCIceCandidate(c)); } catch(e) { console.warn('ICE candidate 加入失敗', e); } }
+    }
+
+    function watchIce(collectionRef) {
+        unsubscribers.push(onSnapshot(collectionRef, snap => {
+            snap.docChanges().forEach(c => { if(c.type === 'added') queueOrAddIce(c.doc.data()); });
+        }, err => console.warn('ICE 監聽失敗', err)));
+    }
+
+    function bindPeerEvents(gen) {
+        peerConnection.onconnectionstatechange = () => {
+            if(gen !== connectionGeneration || !peerConnection) return;
+            const st = peerConnection.connectionState;
+            if(st === 'disconnected') setStatus('⚠️ 狀態：連線中斷，嘗試恢復中…', 'var(--accent)');
+            else if(st === 'failed') failStatus('連線失敗，請中斷後重新配對');
+            else if(st === 'closed') setStatus('狀態：連線已關閉');
+        };
+    }
+    function bindChannelEvents(gen) {
+        dataChannel.onopen = () => {
+            if(gen !== connectionGeneration) return;
+            setStatus(role === 'sender' ? '🟢 狀態：已連線！手機準備發送數據' : '🟢 狀態：已連線！準備接收畫面', 'var(--primary)');
+            window.simpleToast(role === 'sender' ? '電腦已連接！請切換功能選單！' : '已連接手機！請切換功能選單！');
+            applyRoleUI();
+        };
+        dataChannel.onclose = () => { if(gen === connectionGeneration) setStatus('狀態：數據通道已關閉', 'var(--accent)'); };
+        dataChannel.onerror = () => { if(gen === connectionGeneration) failStatus('數據通道發生錯誤'); };
+        dataChannel.onmessage = e => {
+            let data; try { data = JSON.parse(e.data); } catch(err) { return; }
+            if(data.type === 'gyro' && currentLab === 'gyro') updateGyroReceiver(data);
+            if(data.type === 'touch' && currentLab === 'touchpad') updateTouchpadReceiver(data);
+            if(data.type === 'joy' && currentLab === 'joystick') updateJoystickReceiver(data);
+            if(data.type === 'light' && currentLab === 'light') updateLightReceiver(data);
+            if(data.type === 'blow' && currentLab === 'blow') updateBlowReceiver(data);
+        };
+    }
+
     window.createRoom = async function() {
-        if(!db) return; role = 'sender';
-        roomId = Math.floor(100000 + Math.random() * 900000).toString();
-        document.getElementById('room-code-display').innerText = roomId;
-        document.getElementById('conn-status').innerText = "狀態：等待接收端加入...";
-
-        const roomRef = doc(db, 'lab_rooms', roomId);
-        peerConnection = new RTCPeerConnection(rtcConfig);
-        dataChannel = peerConnection.createDataChannel('labData');
-        
-        peerConnection.onicecandidate = e => { if (e.candidate) addDoc(collection(roomRef, 'senderIce'), e.candidate.toJSON()); };
-
-        const offer = await peerConnection.createOffer();
-        await peerConnection.setLocalDescription(offer);
-        await setDoc(roomRef, { offer: { type: offer.type, sdp: offer.sdp }, timestamp: serverTimestamp() });
-
-        onSnapshot(roomRef, async snap => {
-            const data = snap.data();
-            if (!peerConnection.currentRemoteDescription && data && data.answer) {
-                await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-                document.getElementById('conn-status').innerText = "🟢 狀態：已連線！手機準備發送數據";
-                document.getElementById('conn-status').style.color = "var(--primary)";
-                window.simpleToast("電腦已連接！請切換左側實驗室！");
+        if(busy) return;
+        if(!db) { failStatus('Firebase 尚未連線，請檢查網路後重新整理'); return; }
+        busy = true;
+        try {
+            cleanupConnection();
+            const gen = connectionGeneration;
+            setStatus('狀態：建立房間中…');
+            let roomRef = null;
+            for(let attempt = 0; attempt < 5 && !roomRef; attempt++) {
+                const candidate = Math.floor(100000 + Math.random() * 900000).toString();
+                const ref = doc(db, 'lab_rooms', candidate);
+                const existing = await getDoc(ref);
+                if(!existing.exists()) { roomId = candidate; roomRef = ref; }
             }
-        });
-        onSnapshot(collection(roomRef, 'receiverIce'), snap => { snap.docChanges().forEach(async c => { if (c.type === 'added') await peerConnection.addIceCandidate(new RTCIceCandidate(c.doc.data())); }); });
+            if(!roomRef) throw new Error('房號產生失敗，請再試一次');
+            role = 'sender';
+            document.getElementById('room-code-display').innerText = roomId;
+            peerConnection = new RTCPeerConnection(rtcConfig);
+            dataChannel = peerConnection.createDataChannel('labData');
+            bindPeerEvents(gen); bindChannelEvents(gen);
+            peerConnection.onicecandidate = e => { if(e.candidate) addDoc(collection(roomRef, 'senderIce'), e.candidate.toJSON()).catch(err => console.warn(err)); };
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+            await setDoc(roomRef, { offer: { type: offer.type, sdp: offer.sdp }, timestamp: serverTimestamp() });
+            setStatus('狀態：等待對方加入…（房號 ' + roomId + '）');
+            unsubscribers.push(onSnapshot(roomRef, async snap => {
+                if(gen !== connectionGeneration || !peerConnection) return;
+                const data = snap.data();
+                if(data && data.answer && !peerConnection.currentRemoteDescription) {
+                    try {
+                        setStatus('狀態：對方已加入，連線建立中…');
+                        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                        await flushIceQueue();
+                    } catch(err) { failStatus('連線建立失敗：' + err.message); }
+                }
+            }, err => failStatus('房間監聽失敗：' + err.message)));
+            watchIce(collection(roomRef, 'receiverIce'));
+            applyRoleUI();
+        } catch(err) {
+            cleanupConnection();
+            document.getElementById('room-code-display').innerText = '------';
+            failStatus('建立房間失敗：' + err.message);
+        } finally { busy = false; }
     };
 
     window.joinRoom = async function() {
-        if(!db) return; role = 'receiver';
-        roomId = document.getElementById('room-input').value.trim();
-        const roomRef = doc(db, 'lab_rooms', roomId);
-        const snap = await getDoc(roomRef); if(!snap.exists()) { window.simpleToast("找不到房間"); return; }
-
-        document.getElementById('conn-status').innerText = "狀態：連線中...";
-        peerConnection = new RTCPeerConnection(rtcConfig);
-        
-        // 🌟 接收端核心：監聽所有感測器傳來的數據 🌟
-        peerConnection.ondatachannel = event => {
-            dataChannel = event.channel;
-            dataChannel.onmessage = e => {
-                const data = JSON.parse(e.data);
-                if(data.type === 'gyro' && currentLab === 'gyro') updateGyroReceiver(data);
-                if(data.type === 'touch' && currentLab === 'touchpad') updateTouchpadReceiver(data);
-                if(data.type === 'joy' && currentLab === 'joystick') updateJoystickReceiver(data);
-                if(data.type === 'light' && currentLab === 'light') updateLightReceiver(data);
-                if(data.type === 'blow' && currentLab === 'blow') updateBlowReceiver(data);
-            };
-        };
-
-        peerConnection.onicecandidate = e => { if (e.candidate) addDoc(collection(roomRef, 'receiverIce'), e.candidate.toJSON()); };
-
-        const offer = snap.data().offer;
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
-        const answer = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answer);
-        await updateDoc(roomRef, { answer: { type: answer.type, sdp: answer.sdp } });
-
-        document.getElementById('conn-status').innerText = "🟢 狀態：連線成功！準備接收畫面";
-        document.getElementById('conn-status').style.color = "var(--primary)";
-        onSnapshot(collection(roomRef, 'senderIce'), snap => { snap.docChanges().forEach(async c => { if (c.type === 'added') await peerConnection.addIceCandidate(new RTCIceCandidate(c.doc.data())); }); });
+        if(busy) return;
+        if(!db) { failStatus('Firebase 尚未連線，請檢查網路後重新整理'); return; }
+        const code = document.getElementById('room-input').value.trim();
+        if(!/^\d{6}$/.test(code)) { failStatus('請輸入正確的 6 碼數字房號'); return; }
+        busy = true;
+        try {
+            setStatus('狀態：查詢房間中…');
+            const roomRef = doc(db, 'lab_rooms', code);
+            const snap = await getDoc(roomRef);
+            if(!snap.exists()) { failStatus('找不到房間，請確認房號是否正確'); return; }
+            const room = snap.data();
+            if(!room.offer) { failStatus('這個房間尚未就緒（無連線資訊），請對方重新建立'); return; }
+            if(room.answer) { failStatus('這個房間已被其他裝置佔用，請對方重新建立房號'); return; }
+            cleanupConnection();
+            const gen = connectionGeneration;
+            role = 'receiver'; roomId = code;
+            setStatus('狀態：連線建立中…');
+            peerConnection = new RTCPeerConnection(rtcConfig);
+            bindPeerEvents(gen);
+            peerConnection.ondatachannel = e => { dataChannel = e.channel; bindChannelEvents(gen); };
+            peerConnection.onicecandidate = e => { if(e.candidate) addDoc(collection(roomRef, 'receiverIce'), e.candidate.toJSON()).catch(err => console.warn(err)); };
+            watchIce(collection(roomRef, 'senderIce'));
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(room.offer));
+            await flushIceQueue();
+            const answer = await peerConnection.createAnswer();
+            await peerConnection.setLocalDescription(answer);
+            await updateDoc(roomRef, { answer: { type: answer.type, sdp: answer.sdp } });
+            setStatus('狀態：已回應，等待數據通道開啟…');
+            applyRoleUI();
+        } catch(err) {
+            cleanupConnection();
+            failStatus('加入房間失敗：' + err.message);
+        } finally { busy = false; }
     };
 
     function sendData(payload) {
         if(dataChannel && dataChannel.readyState === 'open') {
-            dataChannel.send(JSON.stringify(payload));
+            try { dataChannel.send(JSON.stringify(payload)); } catch(e) {}
         }
     }
 
@@ -256,16 +360,18 @@
     // ==========================================
     function handleOrientation(e) {
         if(currentLab !== 'gyro') return;
-        let gamma = Math.round(e.gamma); // 左右傾斜
+        let gamma = Math.round(e.gamma || 0); // 左右傾斜
         if(gamma > 90) gamma = 90; if(gamma < -90) gamma = -90;
         document.getElementById('gyro-data').innerText = `Gamma: ${gamma}°`;
         sendData({ type: 'gyro', g: gamma });
     }
+    let gyroActive = false;
     function startGyro() {
-        if(typeof DeviceOrientationEvent.requestPermission === 'function') { DeviceOrientationEvent.requestPermission().then(r => { if(r === 'granted') window.addEventListener('deviceorientation', handleOrientation); }).catch(console.error); } 
+        if(gyroActive) return; gyroActive = true;
+        if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') { DeviceOrientationEvent.requestPermission().then(r => { if(r === 'granted') window.addEventListener('deviceorientation', handleOrientation); else { gyroActive = false; window.simpleToast('陀螺儀權限被拒絕'); } }).catch(err => { gyroActive = false; console.error(err); }); } 
         else window.addEventListener('deviceorientation', handleOrientation);
     }
-    function stopGyro() { window.removeEventListener('deviceorientation', handleOrientation); }
+    function stopGyro() { gyroActive = false; window.removeEventListener('deviceorientation', handleOrientation); }
     
     // 接收端 LERP 平滑演算法
     let currentCarAngle = 0;
@@ -280,15 +386,16 @@
     // 🖲️ 2. 虛擬軌跡滑鼠板 (Touchpad)
     // ==========================================
     const pad = document.getElementById('touch-pad');
-    let lastX = 0, lastY = 0;
-    pad.addEventListener('touchstart', e => { lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; });
-    pad.addEventListener('touchmove', e => {
-        if(currentLab !== 'touchpad' || role !== 'sender') return;
-        e.preventDefault(); // 防止螢幕跟著滾動
-        let dx = e.touches[0].clientX - lastX; let dy = e.touches[0].clientY - lastY;
-        lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+    let lastX = 0, lastY = 0, padActive = false;
+    pad.addEventListener('pointerdown', e => { padActive = true; lastX = e.clientX; lastY = e.clientY; pad.setPointerCapture(e.pointerId); });
+    pad.addEventListener('pointermove', e => {
+        if(!padActive || currentLab !== 'touchpad' || role !== 'sender') return;
+        e.preventDefault();
+        let dx = e.clientX - lastX; let dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
         sendData({ type: 'touch', dx: dx, dy: dy });
     });
+    ['pointerup','pointercancel'].forEach(ev => pad.addEventListener(ev, () => { padActive = false; }));
     
     let cursorX = 300, cursorY = 150;
     function updateTouchpadReceiver(data) {
@@ -302,20 +409,22 @@
     }
 
     // ==========================================
-    // 🎮 4. 虛擬 360 度搖桿 (Joystick)
+    // 🎮 3. 虛擬 360 度搖桿 (Joystick)
     // ==========================================
     const joyBase = document.getElementById('joy-base'); const joyStick = document.getElementById('joy-stick');
     let joyActive = false; let joyCenter = {x:0, y:0};
-    joyBase.addEventListener('touchstart', e => {
+    joyBase.addEventListener('pointerdown', e => {
         joyActive = true; const rect = joyBase.getBoundingClientRect();
         joyCenter = { x: rect.left + rect.width/2, y: rect.top + rect.height/2 };
-        moveJoystick(e.touches[0]);
+        joyBase.setPointerCapture(e.pointerId);
+        moveJoystick(e);
     });
-    joyBase.addEventListener('touchmove', e => { if(joyActive) moveJoystick(e.touches[0]); e.preventDefault(); });
-    joyBase.addEventListener('touchend', () => {
+    joyBase.addEventListener('pointermove', e => { if(joyActive) { e.preventDefault(); moveJoystick(e); } });
+    ['pointerup','pointercancel'].forEach(ev => joyBase.addEventListener(ev, () => {
+        if(!joyActive) return;
         joyActive = false; joyStick.style.transform = `translate(0px, 0px)`;
-        sendData({ type: 'joy', vx: 0, vy: 0 }); // 回歸圓心
-    });
+        sendData({ type: 'joy', vx: 0, vy: 0 });
+    }));
 
     function moveJoystick(touch) {
         if(currentLab !== 'joystick' || role !== 'sender') return;
@@ -344,10 +453,11 @@
     }
 
     // ==========================================
-    // 🔦 5. 光影感應光劍 (Ambient Light)
+    // 🔦 4. 光影感應光劍 (Ambient Light)
     // ==========================================
-    let lightSensor = null;
+    let lightSensor = null; let lightFallbackInterval = null; let lightActive = false;
     function startLight() {
+        if(lightActive) return; lightActive = true;
         try {
             if('AmbientLightSensor' in window) {
                 lightSensor = new AmbientLightSensor();
@@ -362,10 +472,10 @@
         } catch(err) {
             window.simpleToast("光線感測器需開啟 Chrome Flag 或設備不支援", "error");
             // Fallback 假資料發送測試
-            setInterval(() => { if(currentLab === 'light') sendData({ type: 'light', lux: Math.random()*1000 }); }, 500);
+            if(!lightFallbackInterval) lightFallbackInterval = setInterval(() => { if(currentLab === 'light') { const lux = Math.random()*1000; document.getElementById('light-data').innerText = `Lux: ${Math.round(lux)} (模擬)`; sendData({ type: 'light', lux: lux }); } }, 500);
         }
     }
-    function stopLight() { if(lightSensor) lightSensor.stop(); }
+    function stopLight() { lightActive = false; if(lightSensor) { try { lightSensor.stop(); } catch(e) {} lightSensor = null; } if(lightFallbackInterval) { clearInterval(lightFallbackInterval); lightFallbackInterval = null; } }
 
     function updateLightReceiver(data) {
         let lux = data.lux; document.getElementById('light-data').innerText = `接收到 Lux: ${Math.round(lux)}`;
@@ -378,13 +488,16 @@
     }
 
     // ==========================================
-    // 🎙️ 7. 吹力感應氣球 (Microphone Blow)
+    // 🎙️ 5. 吹力感應氣球 (Microphone Blow)
     // ==========================================
-    let audioCtx = null; let blowInterval = null;
+    let audioCtx = null; let blowInterval = null; let blowStream = null; let blowStarting = false;
     async function startBlow() {
+        if(blowInterval || blowStarting) return; blowStarting = true;
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            blowStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const stream = blowStream;
+            if(!audioCtx || audioCtx.state === 'closed') audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if(audioCtx.state === 'suspended') await audioCtx.resume();
             const src = audioCtx.createMediaStreamSource(stream);
             const analyser = audioCtx.createAnalyser();
             src.connect(analyser);
@@ -400,9 +513,9 @@
                 sendData({ type: 'blow', vol: vol });
             }, 50);
             window.simpleToast("🎙️ 吹力感測器已啟動");
-        } catch(e) { window.simpleToast("麥克風權限被拒絕", "error"); }
+        } catch(e) { stopBlow(); window.simpleToast("麥克風權限被拒絕"); } finally { blowStarting = false; }
     }
-    function stopBlow() { clearInterval(blowInterval); if(audioCtx) audioCtx.close(); }
+    function stopBlow() { if(blowInterval) { clearInterval(blowInterval); blowInterval = null; } if(blowStream) { blowStream.getTracks().forEach(t => t.stop()); blowStream = null; } if(audioCtx && audioCtx.state !== 'closed') audioCtx.close().catch(() => {}); audioCtx = null; }
 
     let balloonScale = 1;
     function updateBlowReceiver(data) {
