@@ -119,6 +119,7 @@
               <div class="btn-row">
                   <button class="btn btn-blue" onclick="calibrateGyro()">🎯 校正方向盤（目前姿勢＝直行）</button>
                   <button class="btn btn-gray" onclick="resetExperiment('gyro')">🔄 重置</button>
+                  <button class="btn btn-gray" id="btn-invert-steer" onclick="toggleInvertSteer()">↔️ 方向反了？點我反轉</button>
               </div>
           </div>
 
@@ -458,6 +459,16 @@
     // 🏎️ 1. 陀螺儀賽車方向盤 (Gyro)
     // ==========================================
     let gyroOffset = 0; let lastRawSteer = 0;
+    let steerInverted = false;
+    try { steerInverted = localStorage.getItem('dogfish-steer-inverted') === '1'; } catch(e) {}
+    function refreshInvertBtn() { const b = document.getElementById('btn-invert-steer'); if(b) b.innerText = steerInverted ? '↔️ 目前：已反轉（點我還原）' : '↔️ 方向反了？點我反轉'; }
+    window.toggleInvertSteer = function() {
+        steerInverted = !steerInverted;
+        try { localStorage.setItem('dogfish-steer-inverted', steerInverted ? '1' : '0'); } catch(e) {}
+        refreshInvertBtn();
+        window.simpleToast(steerInverted ? '轉向已反轉，試試左右轉' : '轉向已還原');
+    };
+    refreshInvertBtn();
     function rawSteering(e) {
         // 直握時左右轉是 gamma；橫握（像握方向盤）時左右轉變成 beta，依螢幕方向選軸
         const angle = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
@@ -472,10 +483,11 @@
     };
     function handleOrientation(e) {
         if(currentLab !== 'gyro') return;
-        lastRawSteer = rawSteering(e);
+        lastRawSteer = rawSteering(e) * (steerInverted ? -1 : 1);
         let steer = Math.round(lastRawSteer - gyroOffset);
         if(steer > 90) steer = 90; if(steer < -90) steer = -90;
-        document.getElementById('gyro-data').innerText = `轉向: ${steer}°`;
+        const scrAngle = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
+        document.getElementById('gyro-data').innerText = `轉向: ${steer}°（螢幕角度 ${scrAngle}°${steerInverted ? '，已反轉' : ''}）`;
         // 手機端自己的車也跟著轉，不用等電腦端
         document.getElementById('demo-car').style.transform = `rotate(${steer}deg)`;
         sendData({ type: 'gyro', g: steer });
