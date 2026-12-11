@@ -6,15 +6,15 @@
   <title>Dogfish AudioCast | 遠端音訊廣播系統</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
   <style>
-    :root { --primary: #1db954; --game-blue: #00d4ff; --accent: #ff1744; --font-main: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+    :root { --primary: #1db954; --game-blue: #00d4ff; --accent: #ff1744; --game-yellow: #ffb300; --font-main: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
     * { font-family: var(--font-main) !important; box-sizing: border-box; }
     body { background: radial-gradient(circle at top, #1a0b12, #050505); color: #fff; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
     button, input { outline: none; }
-    
+
     .navbar { width: 100%; height: 60px; background: rgba(10,10,10,0.9); border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; flex-shrink: 0; backdrop-filter: blur(10px); }
     .logo { font-size: 1.2em; font-weight: 900; background: linear-gradient(90deg, #1db954, #00d4ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .btn-nav-back { color: #aaa; text-decoration: none; font-weight: bold; border: 1px solid #555; padding: 6px 16px; border-radius: 20px; transition: 0.2s; font-size: 0.9em; cursor: pointer; background: transparent;} .btn-nav-back:hover { background: #fff; color: #000; }
-    
+
     .main-panel { background: rgba(20,20,20,0.85); border: 1px solid #333; border-radius: 16px; padding: 30px; margin-top: 40px; width: 90%; max-width: 500px; box-shadow: 0 15px 40px rgba(0,0,0,0.8); text-align: center; backdrop-filter: blur(10px); }
     .title { color: var(--game-blue); margin: 0 0 10px 0; font-size: 1.8em; font-weight: 900; text-shadow: 0 0 10px rgba(0,212,255,0.3); }
     .desc { color: #aaa; font-size: 0.9em; margin-bottom: 25px; line-height: 1.6; }
@@ -23,12 +23,13 @@
     .btn-green { background: var(--primary); color: #000; box-shadow: 0 4px 15px rgba(29,185,84,0.4); } .btn-green:hover { background: #1ed760; }
     .btn-blue { background: var(--game-blue); color: #000; box-shadow: 0 4px 15px rgba(0,212,255,0.4); } .btn-blue:hover { background: #33e0ff; }
     .btn-red { background: var(--accent); color: #fff; box-shadow: 0 4px 15px rgba(255,23,68,0.4); } .btn-red:hover { background: #ff4060; }
-    
+    .btn-yellow { background: var(--game-yellow); color: #000; box-shadow: 0 4px 15px rgba(255,179,0,0.4); } .btn-yellow:hover { background: #ffc233; }
+
     .input-box { background: #000; border: 2px solid #333; color: #fff; padding: 12px; font-size: 1.3em; border-radius: 8px; width: 100%; text-align: center; margin-bottom: 15px; letter-spacing: 3px; font-weight: bold; transition: 0.2s; } .input-box:focus { border-color: var(--game-blue); }
 
     .status-panel { background: rgba(0,0,0,0.4); border: 1px solid #333; padding: 20px; border-radius: 12px; margin-bottom: 20px; display: flex; flex-direction: column; align-items: center; }
     .room-code-display { font-size: 3em; font-weight: 900; letter-spacing: 8px; color: #fff; margin: 10px 0; text-shadow: 0 0 15px rgba(255,255,255,0.3); }
-    
+
     .control-row { display: flex; justify-content: space-between; align-items: center; width: 100%; background: #000; border: 1px solid #333; padding: 12px 15px; border-radius: 8px; margin-bottom: 12px; }
     .control-row label { font-weight: bold; font-size: 0.95em; color: #ccc; }
     .control-row input[type="range"] { width: 55%; accent-color: var(--game-blue); cursor: pointer; }
@@ -57,25 +58,27 @@
 
       <div style="background: rgba(255,255,255,0.02); border: 1px solid #222; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
           <h3 style="margin-top:0; font-size:1.05em; color:var(--primary); text-align:left;">🎙️ 廣播發送端</h3>
-          <button class="btn btn-green" onclick="createAudioRoom()">建立房間 (當作麥克風)</button>
+          <button class="btn btn-green" id="btn-create-room" onclick="createAudioRoom()">建立房間 (當作麥克風)</button>
       </div>
 
       <div style="background: rgba(255,255,255,0.02); border: 1px solid #222; padding: 20px; border-radius: 10px;">
           <h3 style="margin-top:0; font-size:1.05em; color:var(--game-blue); text-align:left;">🔊 廣播接收端</h3>
-          <input type="text" id="room-id-input" class="input-box" placeholder="請輸入 6 碼房號" maxlength="6">
-          <button class="btn btn-blue" onclick="joinAudioRoom()">加入房間 (當作喇叭)</button>
+          <input type="text" id="room-id-input" class="input-box" placeholder="請輸入 6 碼房號" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+          <button class="btn btn-blue" id="btn-join-room" onclick="joinAudioRoom()">加入房間 (當作喇叭)</button>
       </div>
   </div>
 
   <div class="main-panel" id="active-panel" style="display: none;">
       <h2 class="title" id="active-panel-title">語音連線中</h2>
-      
+
       <div class="status-panel">
           <span style="color: #888; font-weight: bold; font-size: 0.85em;">ROOM CODE</span>
           <div class="room-code-display" id="display-room-code">------</div>
           <span id="txt-connection-status" style="color: var(--game-yellow); font-weight: bold; font-size: 0.95em;">等待連線建立...</span>
           <canvas id="canvas-visualizer" class="visualizer-canvas"></canvas>
       </div>
+
+      <button class="btn btn-yellow" id="btn-enable-sound" style="display:none;" onclick="window.enableSound()">🔊 點一下啟用聲音</button>
 
       <div style="width:100%; margin-bottom: 20px;">
           <div class="control-row" id="ctrl-volume-row" style="display:none;">
@@ -84,238 +87,454 @@
               <span class="val-lbl" id="lbl-vol-val">100%</span>
           </div>
           <button class="btn btn-blue" id="btn-mic-mute" style="display:none; margin-bottom:12px;" onclick="window.toggleMicMute()">🎙️ 麥克風發音中：點擊靜音</button>
-          <button class="btn" id="btn-fx-filter" style="background:#222; color:#fff; border:1px solid #444;" onclick="window.toggleVoiceFilter()">📻 無線電變音特效：已關閉</button>
+          <button class="btn" id="btn-fx-filter" style="display:none; background:#222; color:#fff; border:1px solid #444;" onclick="window.toggleVoiceFilter()">📻 接收端無線電變音特效：已關閉</button>
       </div>
 
+      <!-- muted：只作遠端串流載體，聲音統一走 WebAudio 路徑，避免雙路徑重疊 -->
       <audio id="remote-audio" autoplay playsinline muted style="display:none;"></audio>
       <button class="btn btn-red" onclick="window.hangUp(true)">❌ 結束並掛斷通話</button>
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js"; 
-    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js";
-    
-    const firebaseConfig = { apiKey: "AIzaSyCPNG7FZNOXn-ZmbkysKmAaAeoqr5EImEI", authDomain: "dogfish-website.firebaseapp.com", projectId: "dogfish-website" }; 
-    let app, db; 
-    try { app = initializeApp(firebaseConfig); db = getFirestore(app); } catch(e) { alert("Firebase 初始化失敗：" + e.message); }
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, onSnapshot, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js";
 
-    let peerConnection = null; let localStream = null; let roomId = null; let role = null; 
+    const firebaseConfig = { apiKey: "AIzaSyCPNG7FZNOXn-ZmbkysKmAaAeoqr5EImEI", authDomain: "dogfish-website.firebaseapp.com", projectId: "dogfish-website" };
+    let app, db, firebaseInitError = null;
+    try { app = initializeApp(firebaseConfig); db = getFirestore(app); } catch(e) { firebaseInitError = e; console.error("Firebase 初始化失敗:", e); }
+
+    let peerConnection = null; let localStream = null; let roomId = null; let role = null;
     let roomUnsubscribe = null; let iceUnsubscribe = null;
     let audioCtx = null; let audioSource = null; let gainNode = null; let filterNode = null; let analyserNode = null; let isFilterActive = false;
-    let animationId = null;
+    let animationId = null; let visualizerGeneration = 0;
+    let pendingIceCandidates = []; let remoteDescriptionSet = false;
+    let hasRemoteTrack = false; let isPeerConnected = false; let isBusy = false;
+    let currentVolume = 1.0;
 
     const rtcConfig = { iceServers: [{ urls: ['stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }] };
 
     window.simpleToast = function(msg, isError = false) {
         const c = document.getElementById('toast-container');
-        const t = document.createElement('div'); t.className = isError ? 'toast error' : 'toast'; t.innerText = msg; 
+        const t = document.createElement('div'); t.className = isError ? 'toast error' : 'toast'; t.innerText = msg;
         c.appendChild(t); setTimeout(() => t.remove(), 3500);
     };
+    if (firebaseInitError) window.simpleToast("❌ Firebase 初始化失敗，請檢查網路後重新整理", true);
 
-    // 🌟 1. 建立房間 (麥克風端) - 增強除錯防護罩
-    window.createAudioRoom = async function() {
+    function setStatus(text, color = "var(--game-yellow)") {
+        const el = document.getElementById('txt-connection-status');
+        el.innerText = text; el.style.color = color;
+    }
+
+    // 在使用者手勢（點擊建立/加入）當下建立並 resume AudioContext，
+    // 避免手機瀏覽器把非手勢建立的 AudioContext 擋在 suspended 狀態。
+    function ensureAudioContext() {
         try {
-            if(!db) throw new Error("Firebase 尚未連線，請檢查網路！");
-            
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') {
+                const p = audioCtx.resume();
+                if (p && p.catch) p.catch(err => console.warn("AudioContext resume 失敗:", err));
+            }
+        } catch (e) { console.warn("AudioContext 建立失敗:", e); }
+        return audioCtx;
+    }
+
+    function updateEnableSoundButton() {
+        const btn = document.getElementById('btn-enable-sound');
+        const needsTap = role === 'speaker' && hasRemoteTrack && (!audioCtx || audioCtx.state !== 'running');
+        btn.style.display = needsTap ? 'block' : 'none';
+    }
+
+    window.enableSound = async function() {
+        ensureAudioContext();
+        try { if (audioCtx) await audioCtx.resume(); } catch (e) { console.warn(e); }
+        updateEnableSoundButton();
+        if (audioCtx && audioCtx.state === 'running') window.simpleToast("🔊 聲音已啟用");
+        else window.simpleToast("⚠️ 聲音仍被瀏覽器擋下，請確認裝置未靜音後再點一次", true);
+    };
+
+    // 真狀態：connected 且（接收端）已收到音軌，才顯示播放中/廣播中
+    function refreshConnectionStatus() {
+        if (!peerConnection) return;
+        const state = peerConnection.connectionState;
+        if (state === 'failed') { setStatus("❌ 連線失敗，請掛斷後重新建立/加入房間", "var(--accent)"); return; }
+        if (state === 'disconnected') { setStatus("⚠️ 連線中斷，嘗試恢復中…若未恢復請掛斷後重新連線", "var(--accent)"); return; }
+        if (state === 'closed') { setStatus("連線已關閉", "var(--accent)"); return; }
+        if (isPeerConnected) {
+            if (role === 'speaker' && hasRemoteTrack) setStatus("🟢 連線成功！即時播放中", "var(--primary)");
+            else if (role === 'speaker') setStatus("連線已建立，等待麥克風音訊…");
+            else if (role === 'mic') setStatus("🟢 廣播中！遠端喇叭正在收聽", "var(--primary)");
+        }
+    }
+
+    function attachConnectionHandlers(pc) {
+        const onStateChange = () => {
+            if (peerConnection !== pc) return; // 舊連線的事件忽略
+            const state = pc.connectionState;
+            isPeerConnected = (state === 'connected');
+            if (state === 'failed') window.simpleToast("❌ 連線失敗，請掛斷後重新建立/加入房間", true);
+            else if (state === 'disconnected') window.simpleToast("⚠️ 連線中斷，嘗試恢復中…", true);
+            else if (state === 'connected') window.simpleToast("✅ 連線已建立");
+            refreshConnectionStatus();
+        };
+        pc.addEventListener('connectionstatechange', onStateChange);
+        pc.addEventListener('iceconnectionstatechange', () => {
+            if (peerConnection !== pc) return;
+            if (pc.iceConnectionState === 'failed') {
+                isPeerConnected = false;
+                setStatus("❌ 連線失敗（ICE），請掛斷後重新建立/加入房間", "var(--accent)");
+                window.simpleToast("❌ 連線失敗，請掛斷後重新建立/加入房間", true);
+            } else if (pc.iceConnectionState === 'disconnected') {
+                setStatus("⚠️ 連線中斷，嘗試恢復中…若未恢復請掛斷後重新連線", "var(--accent)");
+            }
+        });
+    }
+
+    // ICE 候選排隊：remoteDescription 設定前先 queue，設定後依序加入
+    async function queueOrAddIceCandidate(data) {
+        if (!peerConnection) return;
+        if (!remoteDescriptionSet) { pendingIceCandidates.push(data); return; }
+        try { await peerConnection.addIceCandidate(new RTCIceCandidate(data)); }
+        catch (e) { console.warn("addIceCandidate 失敗（略過）:", e); }
+    }
+
+    async function flushPendingIceCandidates() {
+        const queued = pendingIceCandidates; pendingIceCandidates = [];
+        for (const data of queued) {
+            if (!peerConnection) return;
+            try { await peerConnection.addIceCandidate(new RTCIceCandidate(data)); }
+            catch (e) { console.warn("addIceCandidate 失敗（略過）:", e); }
+        }
+    }
+
+    function subscribeIceCandidates(roomRef, subcollection) {
+        iceUnsubscribe = onSnapshot(collection(roomRef, subcollection), snap => {
+            snap.docChanges().forEach(c => { if (c.type === 'added') queueOrAddIceCandidate(c.doc.data()); });
+        }, err => {
+            console.error("ICE 候選監聽失敗:", err);
+            window.simpleToast("⚠️ 連線資訊同步失敗，連線可能無法建立", true);
+        });
+    }
+
+    function friendlyMicError(err) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+            return "此瀏覽器不支援麥克風，或頁面不是 HTTPS 安全連線";
+        switch (err && err.name) {
+            case 'NotAllowedError': case 'SecurityError':
+                return "麥克風權限被拒絕，請在瀏覽器設定允許此網站使用麥克風後再試";
+            case 'NotFoundError': case 'OverconstrainedError':
+                return "找不到可用的麥克風裝置，請確認裝置已連接";
+            case 'NotReadableError':
+                return "麥克風被其他程式佔用或無法讀取，請關閉其他使用麥克風的程式後再試";
+            default:
+                return "麥克風啟動失敗：" + ((err && err.message) || err);
+        }
+    }
+
+    function showActivePanel() {
+        document.getElementById('setup-panel').style.display = 'none';
+        document.getElementById('active-panel').style.display = 'block';
+        document.getElementById('display-room-code').innerText = roomId;
+        document.getElementById('active-panel-title').innerText =
+            role === 'mic' ? '🎙️ 語音發送端 (麥克風)' : '🔊 語音接收端 (喇叭)';
+        document.getElementById('btn-mic-mute').style.display = role === 'mic' ? 'block' : 'none';
+        document.getElementById('ctrl-volume-row').style.display = role === 'speaker' ? 'flex' : 'none';
+        // 變音特效只在接收端有意義（影響聽到的聲音），麥克風端不顯示以免誤會
+        document.getElementById('btn-fx-filter').style.display = role === 'speaker' ? 'block' : 'none';
+        updateEnableSoundButton();
+    }
+
+    // 🌟 1. 建立房間 (麥克風端)
+    window.createAudioRoom = async function() {
+        ensureAudioContext(); // 手勢內先建立/恢復 AudioContext
+        if (isBusy) return;
+        if (!db) { window.simpleToast("❌ Firebase 尚未連線，請檢查網路後重新整理", true); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            window.simpleToast("❌ " + friendlyMicError(null), true); return;
+        }
+        isBusy = true;
+        try {
+            await cleanupSession({ notifyCloud: true, showToast: false, suspendAudio: false });
+
             window.simpleToast("正在請求麥克風權限，請點擊「允許」...");
-
-            // 1. 先取得權限
-            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+                    video: false
+                });
+            } catch (err) { throw new Error(friendlyMicError(err)); }
             window.simpleToast("✅ 麥克風已就緒");
-            
-            // 2. 切換 UI 面板
             role = 'mic';
-            document.getElementById('setup-panel').style.display = 'none';
-            document.getElementById('active-panel').style.display = 'block';
-            document.getElementById('active-panel-title').innerText = '🎙️ 語音發送端 (麥克風)';
-            document.getElementById('btn-mic-mute').style.display = 'block';
-            document.getElementById('ctrl-volume-row').style.display = 'none';
-            document.getElementById('txt-connection-status').innerText = "正在建立房間...";
 
-            // 3. 確保房號產生 (防禦之前的雷點)
-            roomId = Math.floor(100000 + Math.random() * 900000).toString();
-            const codeDisplay = document.getElementById('display-room-code');
-            if(!codeDisplay) throw new Error("找不到房號顯示元素 (HTML ID錯誤)");
-            codeDisplay.innerText = roomId;
+            // 房號碰撞檢查：文件已存在或殘留舊候選子集合就換號重試
+            let roomRef = null;
+            for (let attempt = 0; attempt < 10 && !roomRef; attempt++) {
+                const candidateId = Math.floor(100000 + Math.random() * 900000).toString();
+                const candidateRef = doc(db, 'audio_rooms', candidateId);
+                const existing = await getDoc(candidateRef);
+                if (existing.exists()) continue;
+                const [micCands, speakerCands] = await Promise.all([
+                    getDocs(collection(candidateRef, 'micCandidates')),
+                    getDocs(collection(candidateRef, 'speakerCandidates'))
+                ]);
+                if (!micCands.empty || !speakerCands.empty) continue;
+                roomId = candidateId; roomRef = candidateRef;
+            }
+            if (!roomRef) throw new Error("房號產生失敗（多次碰撞），請再試一次");
 
-            // 4. 啟動音訊引擎 (包裝起來防報錯)
-            try { initAudioEngine(localStream, true); } catch(err) { console.error("音訊特效引擎錯誤:", err); }
-
-            // 5. Firebase RTC 連線
-            const roomRef = doc(db, 'audio_rooms', roomId);
             peerConnection = new RTCPeerConnection(rtcConfig);
+            attachConnectionHandlers(peerConnection);
             localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-
             peerConnection.onicecandidate = event => {
-                if (event.candidate) addDoc(collection(roomRef, 'micCandidates'), event.candidate.toJSON());
+                if (event.candidate) addDoc(collection(roomRef, 'micCandidates'), event.candidate.toJSON())
+                    .catch(e => console.warn("ICE 候選上傳失敗:", e));
             };
+            // 先訂閱接收端候選（remoteDescription 前的會進 queue，不會遺失）
+            subscribeIceCandidates(roomRef, 'speakerCandidates');
 
             const offer = await peerConnection.createOffer();
             await peerConnection.setLocalDescription(offer);
             await setDoc(roomRef, { offer: { type: offer.type, sdp: offer.sdp }, status: "waiting", timestamp: serverTimestamp() });
 
-            document.getElementById('txt-connection-status').innerText = "等待接收端加入...";
+            showActivePanel();
+            setStatus("等待接收端加入...");
+            try { initAudioEngine(localStream, true); } catch (err) { console.error("音訊引擎錯誤:", err); }
 
-            // 6. 監聽對方加入或掛斷
             roomUnsubscribe = onSnapshot(roomRef, async snap => {
-                if(!snap.exists()) return;
+                if (!snap.exists() || !peerConnection) return;
                 const data = snap.data();
-                if(data.status === "hungup") { window.simpleToast("👥 對方已切斷連線！"); window.hangUp(false); return; }
-                if (!peerConnection.currentRemoteDescription && data.answer) {
-                    await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-                    document.getElementById('txt-connection-status').innerText = "🟢 廣播中！遠端喇叭正在收聽";
-                    document.getElementById('txt-connection-status').style.color = "var(--primary)";
+                if (data.status === "hungup") {
+                    window.simpleToast("👥 對方已切斷連線！");
+                    await cleanupSession({ notifyCloud: false, showToast: false });
+                    return;
                 }
+                if (!remoteDescriptionSet && data.answer) {
+                    try {
+                        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
+                        remoteDescriptionSet = true;
+                        await flushPendingIceCandidates();
+                        setStatus("接收端已加入，連線建立中…");
+                        refreshConnectionStatus();
+                    } catch (e) {
+                        console.error("setRemoteDescription 失敗:", e);
+                        window.simpleToast("❌ 連線建立失敗，請掛斷後重新建立房間", true);
+                    }
+                }
+            }, err => {
+                console.error("房間監聽失敗:", err);
+                window.simpleToast("⚠️ 房間狀態同步失敗，請檢查網路", true);
             });
-
-            iceUnsubscribe = onSnapshot(collection(roomRef, 'speakerCandidates'), snap => {
-                snap.docChanges().forEach(async c => { if (c.type === 'added') await peerConnection.addIceCandidate(new RTCIceCandidate(c.doc.data())); });
-            });
-
         } catch (err) {
-            alert("系統錯誤: " + err.message); // 極端防護：彈出原生警告視窗
-            window.simpleToast("❌ 建立失敗: " + err.message, true);
-            window.hangUp(false);
-        }
+            console.error(err);
+            await cleanupSession({ notifyCloud: false, showToast: false });
+            window.simpleToast("❌ 建立失敗：" + err.message, true);
+        } finally { isBusy = false; }
     };
 
     // 🌟 2. 加入房間 (喇叭端)
     window.joinAudioRoom = async function() {
+        ensureAudioContext(); // 手勢內先建立/恢復 AudioContext，聲音才出得來
+        if (isBusy) return;
+        if (!db) { window.simpleToast("❌ Firebase 尚未連線，請檢查網路後重新整理", true); return; }
+        const inputId = document.getElementById('room-id-input').value.trim();
+        if (!/^\d{6}$/.test(inputId)) { window.simpleToast("請輸入完整的 6 碼數字房號", true); return; }
+        isBusy = true;
         try {
-            if(!db) throw new Error("Firebase 尚未連線！");
-            roomId = document.getElementById('room-id-input').value.trim();
-            if(roomId.length !== 6) { window.simpleToast("請輸入完整的 6 碼房號", true); return; }
-
+            await cleanupSession({ notifyCloud: true, showToast: false, suspendAudio: false });
+            roomId = inputId;
             const roomRef = doc(db, 'audio_rooms', roomId);
             const snap = await getDoc(roomRef);
-            if(!snap.exists()) { window.simpleToast("房間不存在，請確認代碼！", true); return; }
+            if (!snap.exists()) { window.simpleToast("房間不存在，請確認代碼！", true); roomId = null; return; }
+            const data = snap.data();
+            if (data.status === 'hungup') { window.simpleToast("此房間已結束，請請對方重新建立房間", true); roomId = null; return; }
+            if (!data.offer) { window.simpleToast("此房間尚未就緒（無連線資訊），請稍後再試", true); roomId = null; return; }
+            if (data.answer || data.status === 'connected') { window.simpleToast("此房間已被其他接收端佔用", true); roomId = null; return; }
 
             role = 'speaker';
-            document.getElementById('setup-panel').style.display = 'none';
-            document.getElementById('active-panel').style.display = 'block';
-            document.getElementById('active-panel-title').innerText = '🔊 語音接收端 (喇叭)';
-            document.getElementById('ctrl-volume-row').style.display = 'flex';
-            document.getElementById('btn-mic-mute').style.display = 'none';
-            document.getElementById('display-room-code').innerText = roomId;
-            document.getElementById('txt-connection-status').innerText = "正在建立連線...";
-
             peerConnection = new RTCPeerConnection(rtcConfig);
-
+            attachConnectionHandlers(peerConnection);
             peerConnection.onicecandidate = event => {
-                if (event.candidate) addDoc(collection(roomRef, 'speakerCandidates'), event.candidate.toJSON());
+                if (event.candidate) addDoc(collection(roomRef, 'speakerCandidates'), event.candidate.toJSON())
+                    .catch(e => console.warn("ICE 候選上傳失敗:", e));
             };
-
             peerConnection.ontrack = event => {
-                document.getElementById('remote-audio').srcObject = event.streams[0];
-                document.getElementById('txt-connection-status').innerText = "🟢 連線成功！即時播放中";
-                document.getElementById('txt-connection-status').style.color = "var(--primary)";
-                window.simpleToast("✅ 已成功接通麥克風！");
-                try { initAudioEngine(event.streams[0], false); } catch(e) {}
+                hasRemoteTrack = true;
+                const remoteAudio = document.getElementById('remote-audio');
+                remoteAudio.srcObject = event.streams[0]; // muted 載體，聲音走 WebAudio
+                try { initAudioEngine(event.streams[0], false); }
+                catch (e) { console.error("音訊引擎錯誤:", e); window.simpleToast("⚠️ 音訊播放初始化失敗", true); }
+                updateEnableSoundButton();
+                setStatus("已收到麥克風音訊，連線建立中…");
+                refreshConnectionStatus();
             };
+            // 先訂閱麥克風端候選（remoteDescription 前的會進 queue）
+            subscribeIceCandidates(roomRef, 'micCandidates');
 
-            const offer = snap.data().offer;
-            await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
+            remoteDescriptionSet = true;
+            await flushPendingIceCandidates();
             const answer = await peerConnection.createAnswer();
             await peerConnection.setLocalDescription(answer);
             await updateDoc(roomRef, { answer: { type: answer.type, sdp: answer.sdp }, status: "connected" });
 
-            roomUnsubscribe = onSnapshot(roomRef, snap => {
-                if(snap.exists() && snap.data().status === "hungup") { window.simpleToast("👥 麥克風發送端已關閉！"); window.hangUp(false); }
-            });
+            showActivePanel();
+            setStatus("連線建立中…");
+            refreshConnectionStatus();
 
-            iceUnsubscribe = onSnapshot(collection(roomRef, 'micCandidates'), snap => {
-                snap.docChanges().forEach(async c => { if (c.type === 'added') await peerConnection.addIceCandidate(new RTCIceCandidate(c.doc.data())); });
+            roomUnsubscribe = onSnapshot(roomRef, async snap => {
+                if (snap.exists() && snap.data().status === "hungup") {
+                    window.simpleToast("👥 麥克風發送端已關閉！");
+                    await cleanupSession({ notifyCloud: false, showToast: false });
+                }
+            }, err => {
+                console.error("房間監聽失敗:", err);
+                window.simpleToast("⚠️ 房間狀態同步失敗，請檢查網路", true);
             });
-
-        } catch(err) {
-            alert("系統錯誤: " + err.message);
-            window.simpleToast("❌ 加入失敗: " + err.message, true);
-            window.hangUp(false);
-        }
+        } catch (err) {
+            console.error(err);
+            await cleanupSession({ notifyCloud: false, showToast: false });
+            window.simpleToast("❌ 加入失敗：" + err.message, true);
+        } finally { isBusy = false; }
     };
 
-    // 🌟 3. 核心特效引擎
+    // 🌟 3. 音訊引擎：單一聲音路徑
+    // 發送端：source → analyser（只做視覺化，不出聲、不影響傳出聲音）
+    // 接收端：source → [filter] → gain（音量）→ analyser → destination（唯一出聲路徑）
+    function disconnectAudioNodes() {
+        [audioSource, filterNode, gainNode, analyserNode].forEach(node => {
+            if (node) { try { node.disconnect(); } catch (e) {} }
+        });
+        audioSource = null; filterNode = null; gainNode = null; analyserNode = null;
+    }
+
     function initAudioEngine(stream, isLocal) {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        audioCtx.resume();
+        ensureAudioContext();
+        if (!audioCtx) throw new Error("AudioContext 不可用");
+        disconnectAudioNodes();
         audioSource = audioCtx.createMediaStreamSource(stream);
         analyserNode = audioCtx.createAnalyser(); analyserNode.fftSize = 256;
-        gainNode = audioCtx.createGain(); gainNode.gain.value = 1.0;
-        filterNode = audioCtx.createBiquadFilter(); filterNode.type = 'lowpass'; filterNode.frequency.value = 850;
-
-        audioSource.connect(gainNode);
-        gainNode.connect(analyserNode);
-        if (!isLocal) analyserNode.connect(audioCtx.destination);
+        if (isLocal) {
+            audioSource.connect(analyserNode);
+        } else {
+            gainNode = audioCtx.createGain(); gainNode.gain.value = currentVolume;
+            filterNode = audioCtx.createBiquadFilter(); filterNode.type = 'lowpass'; filterNode.frequency.value = 850;
+            if (isFilterActive) { audioSource.connect(filterNode); filterNode.connect(gainNode); }
+            else audioSource.connect(gainNode);
+            gainNode.connect(analyserNode);
+            analyserNode.connect(audioCtx.destination);
+        }
         startVisualizer();
+        updateEnableSoundButton();
     }
 
     window.changeVolume = function(val) {
-        if (gainNode) gainNode.gain.value = val / 100;
+        currentVolume = val / 100;
+        if (gainNode) gainNode.gain.value = currentVolume;
         document.getElementById('lbl-vol-val').innerText = val + '%';
     };
 
     window.toggleMicMute = function() {
         if (!localStream) return;
-        let track = localStream.getAudioTracks()[0]; track.enabled = !track.enabled;
+        let track = localStream.getAudioTracks()[0]; if (!track) return;
+        track.enabled = !track.enabled;
         let btn = document.getElementById('btn-mic-mute');
-        if (track.enabled) { btn.innerText = "🎙️ 麥克風發音中：點擊靜音"; btn.style.background = "var(--primary)"; } 
+        if (track.enabled) { btn.innerText = "🎙️ 麥克風發音中：點擊靜音"; btn.style.background = "var(--primary)"; }
         else { btn.innerText = "🔇 麥克風已靜音：點擊發音"; btn.style.background = "var(--accent)"; }
     };
 
+    // 變音特效只在接收端可用（改變聽到的聲音）
     window.toggleVoiceFilter = function() {
-        if (!audioSource || !gainNode || !filterNode || !analyserNode) return;
+        if (role !== 'speaker') return;
         isFilterActive = !isFilterActive;
         let btn = document.getElementById('btn-fx-filter');
-        audioSource.disconnect(); filterNode.disconnect();
-        if (isFilterActive) { audioSource.connect(filterNode); filterNode.connect(gainNode); btn.innerText = "📻 無線電變音特效：開啟中"; btn.style.background = "var(--primary)"; btn.style.color = "#000"; } 
-        else { audioSource.connect(gainNode); btn.innerText = "📻 無線電變音特效：已關閉"; btn.style.background = "#222"; btn.style.color = "#fff"; }
+        if (isFilterActive) { btn.innerText = "📻 接收端無線電變音特效：開啟中"; btn.style.background = "var(--primary)"; btn.style.color = "#000"; }
+        else { btn.innerText = "📻 接收端無線電變音特效：已關閉"; btn.style.background = "#222"; btn.style.color = "#fff"; }
+        if (!audioSource || !gainNode || !filterNode) return; // 音軌未到，先記住狀態，initAudioEngine 會套用
+        try {
+            audioSource.disconnect(); filterNode.disconnect();
+            if (isFilterActive) { audioSource.connect(filterNode); filterNode.connect(gainNode); }
+            else audioSource.connect(gainNode);
+        } catch (e) { console.warn("特效切換失敗:", e); }
     };
 
-    window.hangUp = async function(shouldNotifyCloud = true) {
-        if (shouldNotifyCloud && roomId && db) { try { await updateDoc(doc(db, 'audio_rooms', roomId), { status: "hungup" }); } catch(e) {} }
-        if(peerConnection) { peerConnection.close(); peerConnection = null; }
-        if(localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
-        if(roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
-        if(iceUnsubscribe) { iceUnsubscribe(); iceUnsubscribe = null; }
-        if(animationId) { cancelAnimationFrame(animationId); animationId = null; }
+    // 🌟 4. 清理與掛斷
+    async function cleanupSession({ notifyCloud = false, showToast = false, suspendAudio = true } = {}) {
+        if (notifyCloud && roomId && db) {
+            try { await updateDoc(doc(db, 'audio_rooms', roomId), { status: "hungup" }); } catch (e) {}
+        }
+        if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
+        if (iceUnsubscribe) { iceUnsubscribe(); iceUnsubscribe = null; }
+        if (peerConnection) {
+            peerConnection.onicecandidate = null; peerConnection.ontrack = null;
+            try { peerConnection.close(); } catch (e) {}
+            peerConnection = null;
+        }
+        if (localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
+        visualizerGeneration++;
+        if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+        disconnectAudioNodes();
+        if (suspendAudio && audioCtx && audioCtx.state === 'running') { try { await audioCtx.suspend(); } catch (e) {} }
+        const remoteAudio = document.getElementById('remote-audio');
+        try { remoteAudio.pause(); } catch (e) {}
+        remoteAudio.srcObject = null;
 
-        audioSource = null; gainNode = null; filterNode = null; analyserNode = null; isFilterActive = false;
-        document.getElementById('remote-audio').srcObject = null;
+        pendingIceCandidates = []; remoteDescriptionSet = false;
+        hasRemoteTrack = false; isPeerConnected = false; isFilterActive = false;
+        role = null; roomId = null; currentVolume = 1.0;
+
+        // UI 重置
         document.getElementById('active-panel').style.display = 'none';
         document.getElementById('setup-panel').style.display = 'block';
-        document.getElementById('txt-connection-status').innerText = "等待連線建立...";
-        document.getElementById('txt-connection-status').style.color = "var(--game-yellow)";
-        document.getElementById('btn-fx-filter').style.background = "#222"; document.getElementById('btn-fx-filter').style.color = "#fff";
-        
+        document.getElementById('display-room-code').innerText = '------';
+        setStatus("等待連線建立...");
+        document.getElementById('btn-enable-sound').style.display = 'none';
+        const muteBtn = document.getElementById('btn-mic-mute');
+        muteBtn.innerText = "🎙️ 麥克風發音中：點擊靜音"; muteBtn.style.background = "var(--game-blue)";
+        const fxBtn = document.getElementById('btn-fx-filter');
+        fxBtn.innerText = "📻 接收端無線電變音特效：已關閉"; fxBtn.style.background = "#222"; fxBtn.style.color = "#fff";
+        document.getElementById('volume-slider').value = 100;
+        document.getElementById('lbl-vol-val').innerText = '100%';
         const canvas = document.getElementById('canvas-visualizer');
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        
-        window.simpleToast("連線已掛斷");
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+        if (showToast) window.simpleToast("連線已掛斷");
+    }
+
+    window.hangUp = async function(shouldNotifyCloud = true) {
+        await cleanupSession({ notifyCloud: shouldNotifyCloud, showToast: true });
     };
 
     function startVisualizer() {
+        if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
+        const generation = ++visualizerGeneration;
         const canvas = document.getElementById('canvas-visualizer');
         const ctx = canvas.getContext('2d');
         const bufferLength = analyserNode.frequencyBinCount;
         const dataArray = new Uint8Array(bufferLength);
 
         function drawFrame() {
-            if(!analyserNode) return; 
+            if (!analyserNode || generation !== visualizerGeneration) return;
             animationId = requestAnimationFrame(drawFrame);
             analyserNode.getByteFrequencyData(dataArray);
             ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, canvas.width, canvas.height);
             const barWidth = (canvas.width / bufferLength) * 2.2;
             let barHeight; let x = 0;
-            for(let i = 0; i < bufferLength; i++) {
+            for (let i = 0; i < bufferLength; i++) {
                 barHeight = dataArray[i] / 2.5;
-                ctx.fillStyle = `rgb(0, 212, 255)`; 
+                ctx.fillStyle = `rgb(0, 212, 255)`;
                 ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
                 x += barWidth + 1;
             }
         }
         drawFrame();
     }
+
+    // 房號輸入：只留數字、Enter 加入
+    const roomInput = document.getElementById('room-id-input');
+    roomInput.addEventListener('input', () => {
+        roomInput.value = roomInput.value.replace(/\D/g, '').slice(0, 6);
+    });
+    roomInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') window.joinAudioRoom();
+    });
   </script>
 </body>
 </html>
