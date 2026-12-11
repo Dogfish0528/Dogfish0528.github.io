@@ -27,7 +27,7 @@
     .panel.active { display: block; }
     
     .btn { padding: 12px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-bottom: 10px; font-size: 1.1em; }
-    .btn-green { background: var(--primary); color: #000; } .btn-blue { background: var(--game-blue); color: #000; } .btn-red { background: var(--accent); color: #fff; } .btn:disabled { opacity: .5; cursor: wait; }
+    .btn-green { background: var(--primary); color: #000; } .btn-blue { background: var(--game-blue); color: #000; } .btn-red { background: var(--accent); color: #fff; } .btn-gray { background:#333; color:#fff; } .btn-row { display:flex; gap:10px; margin-top:14px; } .btn-row .btn { margin-bottom:0; } .remote-btns { display:flex; gap:16px; justify-content:center; margin:24px 0; } .remote-btn { width:96px; height:96px; border-radius:50%; border:none; font-size:2em; font-weight:900; cursor:pointer; touch-action:none; } .remote-btn:active,.remote-btn.pressed { transform:scale(.92); filter:brightness(1.5); } #shake-bar-wrap{width:100%;height:22px;background:#222;border-radius:11px;overflow:hidden;margin-top:16px;} #shake-bar{height:100%;width:0%;background:var(--game-yellow);transition:width .1s;} .btn:disabled { opacity: .5; cursor: wait; }
     .input-box { background: #000; border: 2px solid #333; color: #fff; padding: 12px; border-radius: 8px; width: 100%; text-align: center; margin-bottom: 10px; font-size: 1.2em; letter-spacing: 2px; }
 
     /* 🏎️ 1. 陀螺儀賽車 */
@@ -84,6 +84,8 @@
           <div class="menu-item" data-lab="joystick" onclick="switchLab('joystick', this)">🎮 3. 虛擬搖桿</div>
           <div class="menu-item" data-lab="light" onclick="switchLab('light', this)">🔦 4. 光影光劍</div>
           <div class="menu-item" data-lab="blow" onclick="switchLab('blow', this)">🎙️ 5. 吹力感應</div>
+          <div class="menu-item" data-lab="shake" onclick="switchLab('shake', this)">📳 6. 搖晃感應</div>
+          <div class="menu-item" data-lab="buttons" onclick="switchLab('buttons', this)">🕹️ 7. 遙控按鈕</div>
       </div>
 
       <div class="main-area">
@@ -96,6 +98,7 @@
                   <h3 style="margin-top:0; color:var(--primary);">📱 手機端 (發送感測數據)</h3>
                   <button class="btn btn-green" onclick="createRoom()">建立感測器房間</button>
                   <div id="room-code-display" style="font-size:2em; font-weight:bold; letter-spacing:5px; margin-top:10px;">------</div>
+                  <button class="btn btn-gray" id="btn-copy-code" onclick="copyRoomCode()" style="display:none; margin-top:10px;">📋 複製房號</button>
               </div>
 
               <div style="background:#222; padding:20px; border-radius:8px;">
@@ -104,14 +107,19 @@
                   <button class="btn btn-blue" onclick="joinRoom()">連接手機設備</button>
               </div>
               <span id="conn-status" class="status-text" style="margin-top:20px;">狀態：未連線</span>
+              <div id="conn-info" style="color:#888; font-size:.9em; margin-bottom:12px;"></div>
               <button class="btn btn-red" id="btn-reset-conn" onclick="resetConnection()" style="display:none;">中斷連線 / 重置配對</button>
           </div>
 
           <div id="lab-gyro" class="panel">
               <h2 style="color:var(--game-blue);">🏎️ 陀螺儀方向盤</h2>
-              <p style="color:#888;">手機端：左右傾斜手機。<br>電腦端：看著車子甩尾。</p>
+              <p style="color:#888;">手機端：像握方向盤一樣左右轉手機（直握、橫握都可以）。<br>電腦端：看著車子甩尾。</p>
               <div class="car-visual" id="demo-car"></div>
-              <div id="gyro-data" style="font-family:monospace; color:#aaa;">Gamma: 0°</div>
+              <div id="gyro-data" style="font-family:monospace; color:#aaa;">轉向: 0°</div>
+              <div class="btn-row">
+                  <button class="btn btn-blue" onclick="calibrateGyro()">🎯 校正方向盤（目前姿勢＝直行）</button>
+                  <button class="btn btn-gray" onclick="resetExperiment('gyro')">🔄 重置</button>
+              </div>
           </div>
 
           <div id="lab-touchpad" class="panel">
@@ -121,6 +129,7 @@
                   <span style="color:#555; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none;">手機觸控區</span>
                   <div class="custom-cursor" id="demo-cursor" style="display:none;"></div>
               </div>
+              <div class="btn-row"><button class="btn btn-gray" onclick="resetExperiment('touchpad')">🔄 游標回中央</button></div>
           </div>
 
           <div id="lab-joystick" class="panel">
@@ -134,6 +143,8 @@
               <div style="width:100%; height:300px; background:#000; border:1px solid #444; position:relative; overflow:hidden; border-radius:8px; display:none;" id="joy-screen">
                   <div class="ship-visual" id="demo-ship"></div>
               </div>
+              <p style="color:#888; font-size:.9em;">推住搖桿不放，戰機會持續往那個方向飛；放開自動回正停下。</p>
+              <div class="btn-row"><button class="btn btn-gray" onclick="resetExperiment('joystick')">🔄 戰機回中央</button></div>
           </div>
 
           <div id="lab-light" class="panel">
@@ -154,6 +165,27 @@
                   <div class="balloon" id="demo-balloon"></div>
               </div>
               <div id="blow-data" style="font-family:monospace; color:#aaa; margin-top:20px;">Volume: 0</div>
+              <div class="btn-row"><button class="btn btn-gray" onclick="resetExperiment('blow')">🔄 氣球重置</button></div>
+          </div>
+
+          <div id="lab-shake" class="panel">
+              <h2 style="color:var(--game-blue);">📳 搖晃感應</h2>
+              <p style="color:#888;">手機端：用力搖手機！<br>電腦端：看搖晃強度與次數。</p>
+              <div style="font-size:4em;" id="shake-emoji">📱</div>
+              <div id="shake-bar-wrap"><div id="shake-bar"></div></div>
+              <div id="shake-data" style="font-family:monospace; color:#aaa; margin-top:16px;">強度: 0　搖晃次數: 0</div>
+              <div class="btn-row"><button class="btn btn-gray" onclick="resetExperiment('shake')">🔄 次數歸零</button></div>
+          </div>
+
+          <div id="lab-buttons" class="panel">
+              <h2 style="color:var(--game-blue);">🕹️ 遙控按鈕</h2>
+              <p style="color:#888;">任一端按下按鈕，另一端會同步亮起，手機還會震動一下。</p>
+              <div class="remote-btns">
+                  <button class="remote-btn" id="remote-a" style="background:var(--accent);color:#fff;">A</button>
+                  <button class="remote-btn" id="remote-b" style="background:var(--game-blue);color:#000;">B</button>
+              </div>
+              <div id="buttons-data" style="font-family:monospace; color:#aaa;">還沒按過按鈕</div>
+              <div class="btn-row"><button class="btn btn-gray" onclick="resetExperiment('buttons')">🔄 計數歸零</button></div>
           </div>
 
       </div>
@@ -193,18 +225,33 @@
         document.getElementById('joy-screen').style.display = isReceiver ? 'block' : 'none';
     }
 
-    window.switchLab = function(id, el) {
-        document.querySelectorAll('.menu-item').forEach(item => item.classList.toggle('active', item === el || (!el && item.dataset.lab === id)));
+    window.switchLab = function(id, el, fromRemote) {
+        document.querySelectorAll('.menu-item').forEach(item => item.classList.toggle('active', item.dataset.lab === id));
         document.querySelectorAll('.panel').forEach(panel => panel.classList.remove('active'));
         document.getElementById(`lab-${id}`).classList.add('active');
         currentLab = id;
         applyRoleUI();
-        if(id !== 'setup' && !connected) window.simpleToast('尚未連線：可先預覽，感測數據不會傳送');
+        if(id !== 'setup' && !connected && !fromRemote) window.simpleToast('尚未連線：可先預覽，感測數據不會傳送');
+        // 兩邊畫面同步：任一端切換實驗，另一端跟著跳
+        if(!fromRemote && connected) sendData({ type: 'switch', lab: id });
         if(role === 'sender') {
             if(id === 'gyro') startGyro(); else stopGyro();
             if(id === 'light') startLight(); else stopLight();
             if(id === 'blow') startBlow(); else stopBlow();
-        } else { stopGyro(); stopLight(); stopBlow(); }
+            if(id === 'shake') startShake(); else stopShake();
+        } else { stopGyro(); stopLight(); stopBlow(); stopShake(); }
+    };
+
+    // 重置各實驗（兩邊同步）
+    window.resetExperiment = function(name, fromRemote) {
+        if(name === 'gyro') { currentCarAngle = 0; document.getElementById('demo-car').style.transform = 'rotate(0deg)'; }
+        if(name === 'touchpad') { cursorX = 300; cursorY = 150; const c = document.getElementById('demo-cursor'); c.style.left = cursorX + 'px'; c.style.top = cursorY + 'px'; }
+        if(name === 'joystick') { shipX = 50; shipY = 50; joyVec = { vx: 0, vy: 0 }; const sh = document.getElementById('demo-ship'); sh.style.left = '50%'; sh.style.top = '50%'; sh.style.transform = 'translate(-50%,-50%)'; }
+        if(name === 'blow') { balloonScale = 1; const b = document.getElementById('demo-balloon'); b.style.transform = 'scale(1)'; b.style.background = 'var(--accent)'; }
+        if(name === 'shake') { shakeCount = 0; updateShakeUI(0); }
+        if(name === 'buttons') { buttonCounts = { A: 0, B: 0 }; document.getElementById('buttons-data').innerText = '還沒按過按鈕'; }
+        if(!fromRemote && connected) sendData({ type: 'reset', lab: name });
+        if(!fromRemote) window.simpleToast('已重置');
     };
 
     // ==========================================
@@ -235,7 +282,10 @@
         if(dataConn) { try { dataConn.close(); } catch(e) {} dataConn = null; }
         if(peer) { try { peer.destroy(); } catch(e) {} peer = null; }
         connected = false; role = null; roomId = null;
-        stopGyro(); stopLight(); stopBlow(); applyRoleUI();
+        stopGyro(); stopLight(); stopBlow(); stopShake(); stopPing();
+        document.getElementById('conn-info').innerText = '';
+        document.getElementById('btn-copy-code').style.display = 'none';
+        applyRoleUI();
     }
     window.resetConnection = function() {
         cleanupConnection();
@@ -243,6 +293,22 @@
         setStatus('狀態：未連線');
         window.simpleToast('已中斷連線，可重新配對');
     };
+    window.copyRoomCode = async function() {
+        if(!roomId) return;
+        try { await navigator.clipboard.writeText(roomId); window.simpleToast('房號已複製：' + roomId); }
+        catch(e) { window.simpleToast('房號是 ' + roomId + '，請手動抄下來'); }
+    };
+    // 連線品質：每 3 秒 ping 一次顯示延遲
+    let pingTimer = null; let pingSentAt = 0;
+    function startPing() {
+        stopPing();
+        pingTimer = setInterval(() => { pingSentAt = performance.now(); sendData({ type: 'ping' }); }, 3000);
+    }
+    function stopPing() { if(pingTimer) { clearInterval(pingTimer); pingTimer = null; } }
+    function updateConnInfo(extra) {
+        const roleText = role === 'sender' ? '📱 手機端（發送）' : '🖥️ 電腦端（接收）';
+        document.getElementById('conn-info').innerText = roleText + (roomId ? '　房號 ' + roomId : '') + (extra ? '　' + extra : '');
+    }
     function bindDataConnection(conn, gen) {
         dataConn = conn;
         conn.on('open', () => {
@@ -250,8 +316,9 @@
             if(joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
             connected = true;
             setStatus(role === 'sender' ? '🟢 狀態：已連線！手機準備發送數據' : '🟢 狀態：已連線！準備接收畫面', 'var(--primary)');
-            window.simpleToast(role === 'sender' ? '電腦已連接！請切換功能選單！' : '已連接手機！請切換功能選單！');
-            applyRoleUI();
+            window.simpleToast('已連線！任一端切換實驗，兩邊畫面會同步');
+            applyRoleUI(); updateConnInfo(); startPing();
+            if(currentLab !== 'setup') sendData({ type: 'switch', lab: currentLab });
         });
         conn.on('data', raw => {
             let data = raw;
@@ -262,6 +329,12 @@
             if(data.type === 'joy' && currentLab === 'joystick') updateJoystickReceiver(data);
             if(data.type === 'light' && currentLab === 'light') updateLightReceiver(data);
             if(data.type === 'blow' && currentLab === 'blow') updateBlowReceiver(data);
+            if(data.type === 'switch' && data.lab && document.getElementById('lab-' + data.lab)) switchLab(data.lab, null, true);
+            if(data.type === 'reset' && data.lab) resetExperiment(data.lab, true);
+            if(data.type === 'ping') sendData({ type: 'pong' });
+            if(data.type === 'pong' && pingSentAt) updateConnInfo('延遲約 ' + Math.round(performance.now() - pingSentAt) + 'ms');
+            if(data.type === 'shake' && currentLab === 'shake') updateShakeReceiver(data);
+            if(data.type === 'button') updateButtonReceiver(data);
         });
         conn.on('close', () => {
             if(gen !== connectionGeneration) return;
@@ -319,6 +392,7 @@
                     if(gen !== connectionGeneration) return;
                     role = 'sender'; roomId = code;
                     document.getElementById('room-code-display').innerText = code;
+                    document.getElementById('btn-copy-code').style.display = 'block';
                     setStatus('狀態：等待對方加入…（房號 ' + code + '）');
                     applyRoleUI();
                     return;
@@ -383,12 +457,28 @@
     // ==========================================
     // 🏎️ 1. 陀螺儀賽車方向盤 (Gyro)
     // ==========================================
+    let gyroOffset = 0; let lastRawSteer = 0;
+    function rawSteering(e) {
+        // 直握時左右轉是 gamma；橫握（像握方向盤）時左右轉變成 beta，依螢幕方向選軸
+        const angle = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
+        if(angle === 90) return -(e.beta || 0);
+        if(angle === 270 || angle === -90) return (e.beta || 0);
+        return (e.gamma || 0);
+    }
+    window.calibrateGyro = function() {
+        gyroOffset = lastRawSteer;
+        window.simpleToast('已校正：目前姿勢＝直行');
+        if(connected) sendData({ type: 'reset', lab: 'gyro' });
+    };
     function handleOrientation(e) {
         if(currentLab !== 'gyro') return;
-        let gamma = Math.round(e.gamma || 0); // 左右傾斜
-        if(gamma > 90) gamma = 90; if(gamma < -90) gamma = -90;
-        document.getElementById('gyro-data').innerText = `Gamma: ${gamma}°`;
-        sendData({ type: 'gyro', g: gamma });
+        lastRawSteer = rawSteering(e);
+        let steer = Math.round(lastRawSteer - gyroOffset);
+        if(steer > 90) steer = 90; if(steer < -90) steer = -90;
+        document.getElementById('gyro-data').innerText = `轉向: ${steer}°`;
+        // 手機端自己的車也跟著轉，不用等電腦端
+        document.getElementById('demo-car').style.transform = `rotate(${steer}deg)`;
+        sendData({ type: 'gyro', g: steer });
     }
     let gyroActive = false;
     function startGyro() {
@@ -404,7 +494,7 @@
         // 電腦端收到角度，加上 0.2 的平滑係數，讓車子轉彎順滑不卡頓
         currentCarAngle = currentCarAngle + (data.g - currentCarAngle) * 0.2;
         document.getElementById('demo-car').style.transform = `rotate(${currentCarAngle}deg)`;
-        document.getElementById('gyro-data').innerText = `收到 Gamma: ${data.g}° (運算平滑中)`;
+        document.getElementById('gyro-data').innerText = `收到轉向: ${data.g}°`;
     }
 
     // ==========================================
@@ -458,23 +548,32 @@
         if(dist > maxDist) { dx = (dx/dist)*maxDist; dy = (dy/dist)*maxDist; }
         joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
         
-        // 算出 -1.0 到 1.0 的向量數據傳給電腦
-        sendData({ type: 'joy', vx: dx/maxDist, vy: dy/maxDist });
+        // 算出 -1.0 到 1.0 的向量（小幅度死區避免手抖漂移）
+        let vx = dx/maxDist, vy = dy/maxDist;
+        if(Math.hypot(vx, vy) < 0.12) { vx = 0; vy = 0; }
+        sendData({ type: 'joy', vx: vx, vy: vy });
     }
 
-    let shipX = 50, shipY = 50;
+    let shipX = 50, shipY = 50; let joyVec = { vx: 0, vy: 0 }; let shipAngle = 0; let joyLoopRunning = false;
     function updateJoystickReceiver(data) {
-        // 根據手機傳來的微小向量，平滑移動飛船
-        shipX += data.vx * 15; shipY += data.vy * 15;
-        if(shipX < 0) shipX = 0; if(shipX > 100) shipX = 100;
-        if(shipY < 0) shipY = 0; if(shipY > 100) shipY = 100;
+        // 只存向量，移動交給動畫迴圈：推住不放也會持續飛
+        joyVec = { vx: data.vx || 0, vy: data.vy || 0 };
+        if(!joyLoopRunning) { joyLoopRunning = true; requestAnimationFrame(joystickLoop); }
+    }
+    function joystickLoop() {
+        if(currentLab !== 'joystick') { joyLoopRunning = false; return; }
+        shipX += joyVec.vx * 0.9; shipY += joyVec.vy * 1.2;
+        if(shipX < 5) shipX = 5; if(shipX > 95) shipX = 95;
+        if(shipY < 7) shipY = 7; if(shipY > 93) shipY = 93;
         let ship = document.getElementById('demo-ship');
         ship.style.left = shipX + '%'; ship.style.top = shipY + '%';
-        // 根據向量計算旋轉角度 (Math.atan2)
-        if(data.vx !== 0 || data.vy !== 0) {
-            let angle = Math.atan2(data.vy, data.vx) * (180/Math.PI) + 90;
-            ship.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+        if(joyVec.vx !== 0 || joyVec.vy !== 0) {
+            const target = Math.atan2(joyVec.vy, joyVec.vx) * (180/Math.PI) + 90;
+            let diff = ((target - shipAngle + 540) % 360) - 180;
+            shipAngle += diff * 0.25;
         }
+        ship.style.transform = `translate(-50%, -50%) rotate(${shipAngle}deg)`;
+        requestAnimationFrame(joystickLoop);
     }
 
     // ==========================================
@@ -555,6 +654,62 @@
         if(balloonScale > 2.5) { b.style.background = '#ff0000'; b.style.marginLeft = (Math.random()*10 - 5) + 'px'; }
         else { b.style.background = 'var(--accent)'; b.style.marginLeft = 'auto'; }
     }
+
+    // ==========================================
+    // 📳 6. 搖晃感應 (DeviceMotion)
+    // ==========================================
+    let shakeActive = false; let shakeCount = 0; let lastShakeAt = 0;
+    function updateShakeUI(intensity) {
+        document.getElementById('shake-bar').style.width = Math.min(100, intensity * 2) + '%';
+        document.getElementById('shake-data').innerText = `強度: ${Math.round(intensity)}　搖晃次數: ${shakeCount}`;
+        document.getElementById('shake-emoji').style.transform = `rotate(${Math.min(30, intensity)}deg)`;
+    }
+    function handleMotion(e) {
+        if(currentLab !== 'shake') return;
+        const a = e.accelerationIncludingGravity || e.acceleration;
+        if(!a) return;
+        const mag = Math.sqrt((a.x||0)**2 + (a.y||0)**2 + (a.z||0)**2);
+        const intensity = Math.max(0, mag - 9.8);
+        const now = Date.now();
+        if(intensity > 12 && now - lastShakeAt > 400) { shakeCount++; lastShakeAt = now; if(navigator.vibrate) navigator.vibrate(30); }
+        updateShakeUI(intensity);
+        sendData({ type: 'shake', intensity: intensity, count: shakeCount });
+    }
+    function startShake() {
+        if(shakeActive) return; shakeActive = true;
+        if(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+            DeviceMotionEvent.requestPermission().then(r => { if(r === 'granted') window.addEventListener('devicemotion', handleMotion); else { shakeActive = false; window.simpleToast('動作感測權限被拒絕'); } }).catch(() => { shakeActive = false; });
+        } else window.addEventListener('devicemotion', handleMotion);
+    }
+    function stopShake() { shakeActive = false; window.removeEventListener('devicemotion', handleMotion); }
+    function updateShakeReceiver(data) {
+        shakeCount = data.count || 0;
+        updateShakeUI(data.intensity || 0);
+    }
+
+    // ==========================================
+    // 🕹️ 7. 遙控按鈕 (雙向 + 震動)
+    // ==========================================
+    let buttonCounts = { A: 0, B: 0 };
+    function pressRemoteButton(name, fromRemote) {
+        buttonCounts[name]++;
+        const btn = document.getElementById(name === 'A' ? 'remote-a' : 'remote-b');
+        btn.classList.add('pressed');
+        setTimeout(() => btn.classList.remove('pressed'), 180);
+        document.getElementById('buttons-data').innerText = `A 按了 ${buttonCounts.A} 次　B 按了 ${buttonCounts.B} 次`;
+        if(navigator.vibrate) navigator.vibrate(name === 'A' ? 60 : [40, 40, 40]);
+        if(!fromRemote) sendData({ type: 'button', name: name, counts: buttonCounts });
+    }
+    function updateButtonReceiver(data) {
+        if(data.counts) buttonCounts = { A: data.counts.A || 0, B: data.counts.B || 0 };
+        if(currentLab !== 'buttons') switchLab('buttons', null, true);
+        pressRemoteButton(data.name === 'B' ? 'B' : 'A', true);
+        // pressRemoteButton 會再 +1，還原成對方傳來的正確次數
+        buttonCounts = { A: (data.counts && data.counts.A) || buttonCounts.A, B: (data.counts && data.counts.B) || buttonCounts.B };
+        document.getElementById('buttons-data').innerText = `A 按了 ${buttonCounts.A} 次　B 按了 ${buttonCounts.B} 次`;
+    }
+    document.getElementById('remote-a').addEventListener('pointerdown', e => { e.preventDefault(); pressRemoteButton('A', false); });
+    document.getElementById('remote-b').addEventListener('pointerdown', e => { e.preventDefault(); pressRemoteButton('B', false); });
   </script>
 </body>
 </html>
