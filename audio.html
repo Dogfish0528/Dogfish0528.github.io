@@ -54,7 +54,7 @@
 
   <div class="main-panel" id="setup-panel">
       <h2 class="title">即時音訊對講系統</h2>
-      <p class="desc">一端設定為麥克風發送，另一端設定為喇叭播放。<br>本機玩、跨設備皆支援，連線即時同步中斷。</p>
+      <p class="desc">一端設定為麥克風發送，另一端設定為喇叭播放。<br>免後端 P2P 直連，本機玩、跨設備皆支援。</p>
 
       <div style="background: rgba(255,255,255,0.02); border: 1px solid #222; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
           <h3 style="margin-top:0; font-size:1.05em; color:var(--primary); text-align:left;">🎙️ 廣播發送端</h3>
@@ -95,30 +95,26 @@
       <button class="btn btn-red" onclick="window.hangUp(true)">❌ 結束並掛斷通話</button>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js" onerror="window.__peerJsLoadFailed=true"></script>
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, onSnapshot, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js";
-
-    const firebaseConfig = { apiKey: "AIzaSyCPNG7FZNOXn-ZmbkysKmAaAeoqr5EImEI", authDomain: "dogfish-website.firebaseapp.com", projectId: "dogfish-website" };
-    let app, db, firebaseInitError = null;
-    try { app = initializeApp(firebaseConfig); db = getFirestore(app); } catch(e) { firebaseInitError = e; console.error("Firebase 初始化失敗:", e); }
-
-    let peerConnection = null; let localStream = null; let roomId = null; let role = null;
-    let roomUnsubscribe = null; let iceUnsubscribe = null;
+    // 免後端信令：PeerJS 公共 broker 只負責配對，音訊走 WebRTC P2P 直連。
+    let peer = null; let dataConn = null; let mediaCall = null;
+    let localStream = null; let roomId = null; let role = null;
     let audioCtx = null; let audioSource = null; let gainNode = null; let filterNode = null; let analyserNode = null; let isFilterActive = false;
     let animationId = null; let visualizerGeneration = 0;
-    let pendingIceCandidates = []; let remoteDescriptionSet = false;
-    let hasRemoteTrack = false; let isPeerConnected = false; let isBusy = false;
-    let currentVolume = 1.0;
-
-    const rtcConfig = { iceServers: [{ urls: ['stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }] };
+    let hasRemoteTrack = false; let isBusy = false; let sessionGeneration = 0;
+    let joinTimeoutId = null; let currentVolume = 1.0;
+    const ROOM_ID_PREFIX = 'dogfish-audio-';
+    const JOIN_TIMEOUT_MS = 15000;
 
     window.simpleToast = function(msg, isError = false) {
         const c = document.getElementById('toast-container');
         const t = document.createElement('div'); t.className = isError ? 'toast error' : 'toast'; t.innerText = msg;
         c.appendChild(t); setTimeout(() => t.remove(), 3500);
     };
-    if (firebaseInitError) window.simpleToast("❌ Firebase 初始化失敗，請檢查網路後重新整理", true);
+    if (window.__peerJsLoadFailed || typeof Peer === 'undefined') {
+        window.simpleToast("❌ 連線元件載入失敗，請檢查網路後重新整理", true);
+    }
 
     function setStatus(text, color = "var(--game-yellow)") {
         const el = document.getElementById('txt-connection-status');
@@ -152,69 +148,6 @@
         else window.simpleToast("⚠️ 聲音仍被瀏覽器擋下，請確認裝置未靜音後再點一次", true);
     };
 
-    // 真狀態：connected 且（接收端）已收到音軌，才顯示播放中/廣播中
-    function refreshConnectionStatus() {
-        if (!peerConnection) return;
-        const state = peerConnection.connectionState;
-        if (state === 'failed') { setStatus("❌ 連線失敗，請掛斷後重新建立/加入房間", "var(--accent)"); return; }
-        if (state === 'disconnected') { setStatus("⚠️ 連線中斷，嘗試恢復中…若未恢復請掛斷後重新連線", "var(--accent)"); return; }
-        if (state === 'closed') { setStatus("連線已關閉", "var(--accent)"); return; }
-        if (isPeerConnected) {
-            if (role === 'speaker' && hasRemoteTrack) setStatus("🟢 連線成功！即時播放中", "var(--primary)");
-            else if (role === 'speaker') setStatus("連線已建立，等待麥克風音訊…");
-            else if (role === 'mic') setStatus("🟢 廣播中！遠端喇叭正在收聽", "var(--primary)");
-        }
-    }
-
-    function attachConnectionHandlers(pc) {
-        const onStateChange = () => {
-            if (peerConnection !== pc) return; // 舊連線的事件忽略
-            const state = pc.connectionState;
-            isPeerConnected = (state === 'connected');
-            if (state === 'failed') window.simpleToast("❌ 連線失敗，請掛斷後重新建立/加入房間", true);
-            else if (state === 'disconnected') window.simpleToast("⚠️ 連線中斷，嘗試恢復中…", true);
-            else if (state === 'connected') window.simpleToast("✅ 連線已建立");
-            refreshConnectionStatus();
-        };
-        pc.addEventListener('connectionstatechange', onStateChange);
-        pc.addEventListener('iceconnectionstatechange', () => {
-            if (peerConnection !== pc) return;
-            if (pc.iceConnectionState === 'failed') {
-                isPeerConnected = false;
-                setStatus("❌ 連線失敗（ICE），請掛斷後重新建立/加入房間", "var(--accent)");
-                window.simpleToast("❌ 連線失敗，請掛斷後重新建立/加入房間", true);
-            } else if (pc.iceConnectionState === 'disconnected') {
-                setStatus("⚠️ 連線中斷，嘗試恢復中…若未恢復請掛斷後重新連線", "var(--accent)");
-            }
-        });
-    }
-
-    // ICE 候選排隊：remoteDescription 設定前先 queue，設定後依序加入
-    async function queueOrAddIceCandidate(data) {
-        if (!peerConnection) return;
-        if (!remoteDescriptionSet) { pendingIceCandidates.push(data); return; }
-        try { await peerConnection.addIceCandidate(new RTCIceCandidate(data)); }
-        catch (e) { console.warn("addIceCandidate 失敗（略過）:", e); }
-    }
-
-    async function flushPendingIceCandidates() {
-        const queued = pendingIceCandidates; pendingIceCandidates = [];
-        for (const data of queued) {
-            if (!peerConnection) return;
-            try { await peerConnection.addIceCandidate(new RTCIceCandidate(data)); }
-            catch (e) { console.warn("addIceCandidate 失敗（略過）:", e); }
-        }
-    }
-
-    function subscribeIceCandidates(roomRef, subcollection) {
-        iceUnsubscribe = onSnapshot(collection(roomRef, subcollection), snap => {
-            snap.docChanges().forEach(c => { if (c.type === 'added') queueOrAddIceCandidate(c.doc.data()); });
-        }, err => {
-            console.error("ICE 候選監聽失敗:", err);
-            window.simpleToast("⚠️ 連線資訊同步失敗，連線可能無法建立", true);
-        });
-    }
-
     function friendlyMicError(err) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
             return "此瀏覽器不支援麥克風，或頁面不是 HTTPS 安全連線";
@@ -230,6 +163,20 @@
         }
     }
 
+    function friendlyPeerError(err) {
+        switch (err && err.type) {
+            case 'peer-unavailable': return "找不到房間，請確認房號正確且對方已建立房間";
+            case 'unavailable-id': return "房號已被使用";
+            case 'network': return "網路連線失敗，請檢查網路後再試";
+            case 'server-error': return "配對伺服器錯誤，請稍後再試";
+            case 'socket-error': case 'socket-closed': return "與配對伺服器的連線中斷，請檢查網路後再試";
+            case 'browser-incompatible': return "此瀏覽器不支援 WebRTC，請改用新版 Chrome / Safari / Edge";
+            case 'invalid-id': case 'invalid-key': return "連線設定錯誤，請重新整理後再試";
+            case 'ssl-unavailable': return "安全連線不可用，請確認頁面為 HTTPS";
+            default: return "連線失敗：" + ((err && err.message) || err);
+        }
+    }
+
     function showActivePanel() {
         document.getElementById('setup-panel').style.display = 'none';
         document.getElementById('active-panel').style.display = 'block';
@@ -238,22 +185,133 @@
             role === 'mic' ? '🎙️ 語音發送端 (麥克風)' : '🔊 語音接收端 (喇叭)';
         document.getElementById('btn-mic-mute').style.display = role === 'mic' ? 'block' : 'none';
         document.getElementById('ctrl-volume-row').style.display = role === 'speaker' ? 'flex' : 'none';
-        // 變音特效只在接收端有意義（影響聽到的聲音），麥克風端不顯示以免誤會
         document.getElementById('btn-fx-filter').style.display = role === 'speaker' ? 'block' : 'none';
         updateEnableSoundButton();
     }
 
+    function clearJoinTimeout() {
+        if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+    }
+
+    // 建立 Peer 並等 broker open；unavailable-id 由呼叫端換號重試
+    function createPeerAndWaitOpen(id, gen) {
+        return new Promise((resolve, reject) => {
+            let settled = false;
+            const p = id ? new Peer(id) : new Peer();
+            const timer = setTimeout(() => {
+                if (settled) return; settled = true;
+                try { p.destroy(); } catch (e) {}
+                reject(new Error("連線配對伺服器逾時，請檢查網路後再試"));
+            }, JOIN_TIMEOUT_MS);
+            p.on('open', () => {
+                if (settled) return; settled = true; clearTimeout(timer);
+                if (gen !== sessionGeneration) { try { p.destroy(); } catch (e) {} reject(new Error("已取消")); return; }
+                resolve(p);
+            });
+            p.on('error', err => {
+                if (!settled) { settled = true; clearTimeout(timer); reject(err); return; }
+                handlePeerRuntimeError(err, gen);
+            });
+            p.on('disconnected', () => {
+                if (gen !== sessionGeneration || peer !== p) return;
+                setStatus("⚠️ 與配對伺服器中斷，嘗試重新連接…", "var(--accent)");
+                try { p.reconnect(); } catch (e) { console.warn(e); }
+            });
+            p.on('close', () => {
+                if (gen !== sessionGeneration || peer !== p) return;
+                // 本端 cleanup 會先遞增 generation，所以走到這裡代表非預期關閉
+                window.simpleToast("⚠️ 連線已關閉", true);
+                cleanupSession({ notifyPeer: false, showToast: false });
+            });
+        });
+    }
+
+    function handlePeerRuntimeError(err, gen) {
+        if (gen !== sessionGeneration) return;
+        console.error("PeerJS error:", err);
+        if (err && err.type === 'peer-unavailable' && role === 'speaker' && !hasRemoteTrack) {
+            clearJoinTimeout();
+            cleanupSession({ notifyPeer: false, showToast: false });
+            window.simpleToast("❌ " + friendlyPeerError(err), true);
+            return;
+        }
+        window.simpleToast("⚠️ " + friendlyPeerError(err), true);
+        if (!hasRemoteTrack && role === 'speaker') setStatus("❌ " + friendlyPeerError(err), "var(--accent)");
+    }
+
+    function sendDataMessage(msg) {
+        try { if (dataConn && dataConn.open) dataConn.send(msg); } catch (e) { console.warn(e); }
+    }
+
+    // 麥克風端：通話結束但保留房間，回到等待加入
+    function resetMicToWaiting(gen, toastMsg) {
+        if (gen !== sessionGeneration || role !== 'mic') return;
+        if (!dataConn && !mediaCall) return; // 已回到等待狀態，避免重複提示
+        if (mediaCall) { try { mediaCall.close(); } catch (e) {} mediaCall = null; }
+        if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
+        hasRemoteTrack = false;
+        if (toastMsg) window.simpleToast(toastMsg);
+        setStatus("等待接收端加入...");
+    }
+
+    function attachMicDataHandlers(conn, gen) {
+        conn.on('data', msg => {
+            if (gen !== sessionGeneration || dataConn !== conn || !msg) return;
+            if (msg.type === 'ready') {
+                setStatus("🟢 廣播中！遠端喇叭正在收聽", "var(--primary)");
+                window.simpleToast("✅ 接收端已接通，廣播中");
+            } else if (msg.type === 'hangup') {
+                resetMicToWaiting(gen, "👥 對方已切斷連線！");
+            }
+        });
+        conn.on('close', () => {
+            if (gen !== sessionGeneration || dataConn !== conn) return;
+            resetMicToWaiting(gen, "👥 對方已切斷連線！");
+        });
+        conn.on('error', err => console.warn("Data connection error:", err));
+    }
+
+    function attachMediaCallHandlers(call, gen) {
+        call.on('close', () => {
+            if (gen !== sessionGeneration || mediaCall !== call) return;
+            if (role === 'mic') resetMicToWaiting(gen, "👥 對方已切斷連線！");
+            else {
+                window.simpleToast("👥 麥克風發送端已關閉！");
+                cleanupSession({ notifyPeer: false, showToast: false });
+            }
+        });
+        call.on('error', err => {
+            if (gen !== sessionGeneration || mediaCall !== call) return;
+            console.error("Media call error:", err);
+            window.simpleToast("⚠️ 通話連線發生錯誤", true);
+        });
+        // 監控底層連線狀態，斷線要反映在狀態文字
+        const pc = call.peerConnection;
+        if (pc) pc.addEventListener('connectionstatechange', () => {
+            if (gen !== sessionGeneration || mediaCall !== call) return;
+            if (pc.connectionState === 'disconnected')
+                setStatus("⚠️ 連線中斷，嘗試恢復中…若未恢復請掛斷後重新連線", "var(--accent)");
+            else if (pc.connectionState === 'failed') {
+                setStatus("❌ 連線失敗，請掛斷後重新建立/加入房間", "var(--accent)");
+                window.simpleToast("❌ 連線失敗，請掛斷後重新建立/加入房間", true);
+            } else if (pc.connectionState === 'connected' && role === 'speaker' && hasRemoteTrack)
+                setStatus("🟢 連線成功！即時播放中", "var(--primary)");
+        });
+    }
+
     // 🌟 1. 建立房間 (麥克風端)
     window.createAudioRoom = async function() {
-        ensureAudioContext(); // 手勢內先建立/恢復 AudioContext
+        ensureAudioContext();
         if (isBusy) return;
-        if (!db) { window.simpleToast("❌ Firebase 尚未連線，請檢查網路後重新整理", true); return; }
+        if (typeof Peer === 'undefined') { window.simpleToast("❌ 連線元件載入失敗，請檢查網路後重新整理", true); return; }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             window.simpleToast("❌ " + friendlyMicError(null), true); return;
         }
         isBusy = true;
+        const gen = ++sessionGeneration;
         try {
-            await cleanupSession({ notifyCloud: true, showToast: false, suspendAudio: false });
+            await cleanupSession({ notifyPeer: true, showToast: false, suspendAudio: false, keepGeneration: gen });
+            isBusy = true; // cleanup 會重置 busy，這裡恢復鎖定
 
             window.simpleToast("正在請求麥克風權限，請點擊「允許」...");
             try {
@@ -262,71 +320,60 @@
                     video: false
                 });
             } catch (err) { throw new Error(friendlyMicError(err)); }
+            if (gen !== sessionGeneration) return;
             window.simpleToast("✅ 麥克風已就緒");
             role = 'mic';
 
-            // 房號碰撞檢查：文件已存在或殘留舊候選子集合就換號重試
-            let roomRef = null;
-            for (let attempt = 0; attempt < 10 && !roomRef; attempt++) {
-                const candidateId = Math.floor(100000 + Math.random() * 900000).toString();
-                const candidateRef = doc(db, 'audio_rooms', candidateId);
-                const existing = await getDoc(candidateRef);
-                if (existing.exists()) continue;
-                const [micCands, speakerCands] = await Promise.all([
-                    getDocs(collection(candidateRef, 'micCandidates')),
-                    getDocs(collection(candidateRef, 'speakerCandidates'))
-                ]);
-                if (!micCands.empty || !speakerCands.empty) continue;
-                roomId = candidateId; roomRef = candidateRef;
+            // 產生 6 碼房號並註冊 Peer id；unavailable-id 換號重試
+            let lastErr = null;
+            for (let attempt = 0; attempt < 10 && !peer; attempt++) {
+                const code = Math.floor(100000 + Math.random() * 900000).toString();
+                try {
+                    peer = await createPeerAndWaitOpen(ROOM_ID_PREFIX + code, gen);
+                    roomId = code;
+                } catch (err) {
+                    lastErr = err;
+                    if (err && err.type === 'unavailable-id') continue;
+                    throw new Error(friendlyPeerError(err));
+                }
             }
-            if (!roomRef) throw new Error("房號產生失敗（多次碰撞），請再試一次");
+            if (!peer) throw new Error("房號產生失敗（多次碰撞），請再試一次");
+            if (gen !== sessionGeneration) return;
 
-            peerConnection = new RTCPeerConnection(rtcConfig);
-            attachConnectionHandlers(peerConnection);
-            localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
-            peerConnection.onicecandidate = event => {
-                if (event.candidate) addDoc(collection(roomRef, 'micCandidates'), event.candidate.toJSON())
-                    .catch(e => console.warn("ICE 候選上傳失敗:", e));
-            };
-            // 先訂閱接收端候選（remoteDescription 前的會進 queue，不會遺失）
-            subscribeIceCandidates(roomRef, 'speakerCandidates');
-
-            const offer = await peerConnection.createOffer();
-            await peerConnection.setLocalDescription(offer);
-            await setDoc(roomRef, { offer: { type: offer.type, sdp: offer.sdp }, status: "waiting", timestamp: serverTimestamp() });
+            // 接收端以 data connection 宣告加入；佔用中則明確拒絕，不擠掉原通話
+            peer.on('connection', conn => {
+                if (gen !== sessionGeneration) { try { conn.close(); } catch (e) {} return; }
+                if (dataConn || mediaCall) {
+                    conn.on('open', () => {
+                        try { conn.send({ type: 'rejected', reason: 'occupied' }); } catch (e) {}
+                        setTimeout(() => { try { conn.close(); } catch (e) {} }, 300);
+                    });
+                    return;
+                }
+                dataConn = conn;
+                attachMicDataHandlers(conn, gen);
+                conn.on('open', () => {
+                    if (gen !== sessionGeneration || dataConn !== conn) return;
+                    setStatus("接收端已加入，連線建立中…");
+                    sendDataMessage({ type: 'accepted' });
+                    // 麥克風端主動 call 接收端並送出串流
+                    mediaCall = peer.call(conn.peer, localStream);
+                    if (!mediaCall) { resetMicToWaiting(gen, "❌ 通話建立失敗，請請對方重新加入"); return; }
+                    attachMediaCallHandlers(mediaCall, gen);
+                });
+            });
+            // 麥克風端不接受別人直接 call 進來（流程由 data connection 觸發）
+            peer.on('call', call => { try { call.close(); } catch (e) {} });
 
             showActivePanel();
             setStatus("等待接收端加入...");
             try { initAudioEngine(localStream, true); } catch (err) { console.error("音訊引擎錯誤:", err); }
-
-            roomUnsubscribe = onSnapshot(roomRef, async snap => {
-                if (!snap.exists() || !peerConnection) return;
-                const data = snap.data();
-                if (data.status === "hungup") {
-                    window.simpleToast("👥 對方已切斷連線！");
-                    await cleanupSession({ notifyCloud: false, showToast: false });
-                    return;
-                }
-                if (!remoteDescriptionSet && data.answer) {
-                    try {
-                        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-                        remoteDescriptionSet = true;
-                        await flushPendingIceCandidates();
-                        setStatus("接收端已加入，連線建立中…");
-                        refreshConnectionStatus();
-                    } catch (e) {
-                        console.error("setRemoteDescription 失敗:", e);
-                        window.simpleToast("❌ 連線建立失敗，請掛斷後重新建立房間", true);
-                    }
-                }
-            }, err => {
-                console.error("房間監聽失敗:", err);
-                window.simpleToast("⚠️ 房間狀態同步失敗，請檢查網路", true);
-            });
         } catch (err) {
             console.error(err);
-            await cleanupSession({ notifyCloud: false, showToast: false });
-            window.simpleToast("❌ 建立失敗：" + err.message, true);
+            if (gen === sessionGeneration) {
+                await cleanupSession({ notifyPeer: false, showToast: false });
+                window.simpleToast("❌ 建立失敗：" + err.message, true);
+            }
         } finally { isBusy = false; }
     };
 
@@ -334,66 +381,86 @@
     window.joinAudioRoom = async function() {
         ensureAudioContext(); // 手勢內先建立/恢復 AudioContext，聲音才出得來
         if (isBusy) return;
-        if (!db) { window.simpleToast("❌ Firebase 尚未連線，請檢查網路後重新整理", true); return; }
+        if (typeof Peer === 'undefined') { window.simpleToast("❌ 連線元件載入失敗，請檢查網路後重新整理", true); return; }
         const inputId = document.getElementById('room-id-input').value.trim();
         if (!/^\d{6}$/.test(inputId)) { window.simpleToast("請輸入完整的 6 碼數字房號", true); return; }
         isBusy = true;
+        const gen = ++sessionGeneration;
         try {
-            await cleanupSession({ notifyCloud: true, showToast: false, suspendAudio: false });
-            roomId = inputId;
-            const roomRef = doc(db, 'audio_rooms', roomId);
-            const snap = await getDoc(roomRef);
-            if (!snap.exists()) { window.simpleToast("房間不存在，請確認代碼！", true); roomId = null; return; }
-            const data = snap.data();
-            if (data.status === 'hungup') { window.simpleToast("此房間已結束，請請對方重新建立房間", true); roomId = null; return; }
-            if (!data.offer) { window.simpleToast("此房間尚未就緒（無連線資訊），請稍後再試", true); roomId = null; return; }
-            if (data.answer || data.status === 'connected') { window.simpleToast("此房間已被其他接收端佔用", true); roomId = null; return; }
+            await cleanupSession({ notifyPeer: true, showToast: false, suspendAudio: false, keepGeneration: gen });
+            isBusy = true; // cleanup 會重置 busy，這裡恢復鎖定
+            role = 'speaker'; roomId = inputId;
 
-            role = 'speaker';
-            peerConnection = new RTCPeerConnection(rtcConfig);
-            attachConnectionHandlers(peerConnection);
-            peerConnection.onicecandidate = event => {
-                if (event.candidate) addDoc(collection(roomRef, 'speakerCandidates'), event.candidate.toJSON())
-                    .catch(e => console.warn("ICE 候選上傳失敗:", e));
-            };
-            peerConnection.ontrack = event => {
-                hasRemoteTrack = true;
-                const remoteAudio = document.getElementById('remote-audio');
-                remoteAudio.srcObject = event.streams[0]; // muted 載體，聲音走 WebAudio
-                try { initAudioEngine(event.streams[0], false); }
-                catch (e) { console.error("音訊引擎錯誤:", e); window.simpleToast("⚠️ 音訊播放初始化失敗", true); }
-                updateEnableSoundButton();
-                setStatus("已收到麥克風音訊，連線建立中…");
-                refreshConnectionStatus();
-            };
-            // 先訂閱麥克風端候選（remoteDescription 前的會進 queue）
-            subscribeIceCandidates(roomRef, 'micCandidates');
+            peer = await createPeerAndWaitOpen(null, gen);
+            if (gen !== sessionGeneration) return;
 
-            await peerConnection.setRemoteDescription(new RTCSessionDescription(data.offer));
-            remoteDescriptionSet = true;
-            await flushPendingIceCandidates();
-            const answer = await peerConnection.createAnswer();
-            await peerConnection.setLocalDescription(answer);
-            await updateDoc(roomRef, { answer: { type: answer.type, sdp: answer.sdp }, status: "connected" });
+            // 麥克風端會主動 call 過來；只接來自該房間的通話
+            peer.on('call', call => {
+                if (gen !== sessionGeneration) { try { call.close(); } catch (e) {} return; }
+                if (call.peer !== ROOM_ID_PREFIX + roomId || mediaCall) { try { call.close(); } catch (e) {} return; }
+                mediaCall = call;
+                attachMediaCallHandlers(call, gen);
+                call.answer(); // 不送出自己的串流
+                call.on('stream', remoteStream => {
+                    if (gen !== sessionGeneration || mediaCall !== call) return;
+                    clearJoinTimeout();
+                    hasRemoteTrack = true;
+                    const remoteAudio = document.getElementById('remote-audio');
+                    remoteAudio.srcObject = remoteStream; // muted 載體，聲音走 WebAudio
+                    try { initAudioEngine(remoteStream, false); }
+                    catch (e) { console.error("音訊引擎錯誤:", e); window.simpleToast("⚠️ 音訊播放初始化失敗", true); }
+                    updateEnableSoundButton();
+                    setStatus("🟢 連線成功！即時播放中", "var(--primary)");
+                    window.simpleToast("✅ 已成功接通麥克風！");
+                    sendDataMessage({ type: 'ready' });
+                    isBusy = false;
+                });
+            });
 
             showActivePanel();
             setStatus("連線建立中…");
-            refreshConnectionStatus();
 
-            roomUnsubscribe = onSnapshot(roomRef, async snap => {
-                if (snap.exists() && snap.data().status === "hungup") {
-                    window.simpleToast("👥 麥克風發送端已關閉！");
-                    await cleanupSession({ notifyCloud: false, showToast: false });
-                }
-            }, err => {
-                console.error("房間監聽失敗:", err);
-                window.simpleToast("⚠️ 房間狀態同步失敗，請檢查網路", true);
+            dataConn = peer.connect(ROOM_ID_PREFIX + roomId, { reliable: true });
+            dataConn.on('open', () => {
+                if (gen !== sessionGeneration) return;
+                setStatus("已連上房間，等待麥克風音訊…");
             });
+            dataConn.on('data', msg => {
+                if (gen !== sessionGeneration || !msg) return;
+                if (msg.type === 'rejected') {
+                    clearJoinTimeout();
+                    cleanupSession({ notifyPeer: false, showToast: false });
+                    window.simpleToast("❌ 此房間已被其他接收端佔用", true);
+                } else if (msg.type === 'hangup') {
+                    clearJoinTimeout();
+                    window.simpleToast("👥 麥克風發送端已關閉！");
+                    cleanupSession({ notifyPeer: false, showToast: false });
+                } else if (msg.type === 'accepted') {
+                    setStatus("房間已接受加入，等待麥克風音訊…");
+                }
+            });
+            dataConn.on('close', () => {
+                if (gen !== sessionGeneration || hasRemoteTrack) return;
+                // 尚未收到音軌就被關閉：可能是房間不存在或被拒絕，交給逾時/錯誤訊息處理
+            });
+            dataConn.on('error', err => console.warn("Data connection error:", err));
+
+            clearJoinTimeout();
+            joinTimeoutId = setTimeout(() => {
+                if (gen !== sessionGeneration || hasRemoteTrack) return;
+                cleanupSession({ notifyPeer: false, showToast: false });
+                window.simpleToast("❌ 連線逾時：找不到房間或對方未回應，請確認房號後再試", true);
+            }, JOIN_TIMEOUT_MS);
         } catch (err) {
             console.error(err);
-            await cleanupSession({ notifyCloud: false, showToast: false });
-            window.simpleToast("❌ 加入失敗：" + err.message, true);
-        } finally { isBusy = false; }
+            if (gen === sessionGeneration) {
+                await cleanupSession({ notifyPeer: false, showToast: false });
+                window.simpleToast("❌ 加入失敗：" + err.message, true);
+            }
+            isBusy = false;
+        }
+        // 成功收到音軌時在 stream handler 釋放 busy；逾時/失敗路徑也會釋放
+        if (hasRemoteTrack) isBusy = false;
     };
 
     // 🌟 3. 音訊引擎：單一聲音路徑
@@ -457,17 +524,16 @@
     };
 
     // 🌟 4. 清理與掛斷
-    async function cleanupSession({ notifyCloud = false, showToast = false, suspendAudio = true } = {}) {
-        if (notifyCloud && roomId && db) {
-            try { await updateDoc(doc(db, 'audio_rooms', roomId), { status: "hungup" }); } catch (e) {}
+    async function cleanupSession({ notifyPeer = false, showToast = false, suspendAudio = true, keepGeneration = null } = {}) {
+        if (keepGeneration === null) sessionGeneration++;
+        clearJoinTimeout();
+        if (notifyPeer && dataConn && dataConn.open) {
+            sendDataMessage({ type: 'hangup' });
+            await new Promise(r => setTimeout(r, 200)); // 等訊息送出再關閉
         }
-        if (roomUnsubscribe) { roomUnsubscribe(); roomUnsubscribe = null; }
-        if (iceUnsubscribe) { iceUnsubscribe(); iceUnsubscribe = null; }
-        if (peerConnection) {
-            peerConnection.onicecandidate = null; peerConnection.ontrack = null;
-            try { peerConnection.close(); } catch (e) {}
-            peerConnection = null;
-        }
+        if (mediaCall) { try { mediaCall.close(); } catch (e) {} mediaCall = null; }
+        if (dataConn) { try { dataConn.close(); } catch (e) {} dataConn = null; }
+        if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
         if (localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
         visualizerGeneration++;
         if (animationId) { cancelAnimationFrame(animationId); animationId = null; }
@@ -477,9 +543,8 @@
         try { remoteAudio.pause(); } catch (e) {}
         remoteAudio.srcObject = null;
 
-        pendingIceCandidates = []; remoteDescriptionSet = false;
-        hasRemoteTrack = false; isPeerConnected = false; isFilterActive = false;
-        role = null; roomId = null; currentVolume = 1.0;
+        hasRemoteTrack = false; isFilterActive = false;
+        role = null; roomId = null; currentVolume = 1.0; isBusy = false;
 
         // UI 重置
         document.getElementById('active-panel').style.display = 'none';
@@ -498,8 +563,8 @@
         if (showToast) window.simpleToast("連線已掛斷");
     }
 
-    window.hangUp = async function(shouldNotifyCloud = true) {
-        await cleanupSession({ notifyCloud: shouldNotifyCloud, showToast: true });
+    window.hangUp = async function(shouldNotifyPeer = true) {
+        await cleanupSession({ notifyPeer: shouldNotifyPeer, showToast: true });
     };
 
     function startVisualizer() {

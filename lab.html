@@ -78,19 +78,19 @@
 
   <div class="lab-container">
       <div class="sidebar">
-          <div class="menu-item active" data-lab=\"setup\" onclick=\"switchLab('setup', this)\">⚙️ 連線配對中心</div>
-          <div class="menu-item" data-lab=\"gyro\" onclick=\"switchLab('gyro', this)\">🏎️ 1. 陀螺儀賽車</div>
-          <div class="menu-item" data-lab=\"touchpad\" onclick=\"switchLab('touchpad', this)\">🖲️ 2. 軌跡滑鼠板</div>
-          <div class="menu-item" data-lab=\"joystick\" onclick=\"switchLab('joystick', this)\">🎮 3. 虛擬搖桿</div>
-          <div class="menu-item" data-lab=\"light\" onclick=\"switchLab('light', this)\">🔦 4. 光影光劍</div>
-          <div class="menu-item" data-lab=\"blow\" onclick=\"switchLab('blow', this)\">🎙️ 5. 吹力感應</div>
+          <div class="menu-item active" data-lab="setup" onclick="switchLab('setup', this)">⚙️ 連線配對中心</div>
+          <div class="menu-item" data-lab="gyro" onclick="switchLab('gyro', this)">🏎️ 1. 陀螺儀賽車</div>
+          <div class="menu-item" data-lab="touchpad" onclick="switchLab('touchpad', this)">🖲️ 2. 軌跡滑鼠板</div>
+          <div class="menu-item" data-lab="joystick" onclick="switchLab('joystick', this)">🎮 3. 虛擬搖桿</div>
+          <div class="menu-item" data-lab="light" onclick="switchLab('light', this)">🔦 4. 光影光劍</div>
+          <div class="menu-item" data-lab="blow" onclick="switchLab('blow', this)">🎙️ 5. 吹力感應</div>
       </div>
 
       <div class="main-area">
           
           <div id="lab-setup" class="panel active">
               <h2 style="color:var(--game-blue);">實驗室連線中心</h2>
-              <p style="color:#aaa; font-size:0.9em;">先在此建立 P2P WebRTC 數據通道，再切換功能選單。</p>
+              <p style="color:#aaa; font-size:0.9em;">免後端 P2P 配對：手機建立房間、電腦輸入房號連接；未連線也能先切換預覽實驗，連線後感測數據才會傳送。</p>
               
               <div style="background:#222; padding:20px; border-radius:8px; margin-bottom:20px;">
                   <h3 style="margin-top:0; color:var(--primary);">📱 手機端 (發送感測數據)</h3>
@@ -159,24 +159,19 @@
       </div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js"; 
-    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js";
-    const firebaseConfig = { apiKey: "AIzaSyCPNG7FZNOXn-ZmbkysKmAaAeoqr5EImEI", authDomain: "dogfish-website.firebaseapp.com", projectId: "dogfish-website" }; 
-    let app, db; try { app = initializeApp(firebaseConfig); db = getFirestore(app); } catch(e) {}
-
-    let peerConnection = null; let dataChannel = null; let role = null; let roomId = null;
-    let currentLab = 'setup';
+    let peer = null; let dataConn = null; let role = null; let roomId = null;
+    let currentLab = 'setup'; let connected = false;
+    let connectionGeneration = 0; let busy = false; let joinTimer = null;
+    const PEER_PREFIX = 'dogfish-lab-';
 
     window.simpleToast = function(msg) { const c = document.getElementById('toast-container'); const t = document.createElement('div'); t.className = 'toast'; t.innerText = msg; c.appendChild(t); setTimeout(() => t.remove(), 3000); };
-
-    let unsubscribers = []; let pendingIceCandidates = []; let remoteDescriptionReady = false;
-    let connectionGeneration = 0; let busy = false;
 
     function setStatus(text, color) {
         const el = document.getElementById('conn-status');
         el.innerText = text; el.style.color = color || 'var(--game-yellow)';
-        document.getElementById('btn-reset-conn').style.display = (role || peerConnection) ? 'block' : 'none';
+        document.getElementById('btn-reset-conn').style.display = (role || peer) ? 'block' : 'none';
     }
     function failStatus(msg) { setStatus('❌ 狀態：' + msg, 'var(--accent)'); window.simpleToast(msg); }
 
@@ -193,6 +188,7 @@
         document.getElementById(`lab-${id}`).classList.add('active');
         currentLab = id;
         applyRoleUI();
+        if(id !== 'setup' && !connected) window.simpleToast('尚未連線：可先預覽，感測數據不會傳送');
         if(role === 'sender') {
             if(id === 'gyro') startGyro(); else stopGyro();
             if(id === 'light') startLight(); else stopLight();
@@ -201,157 +197,175 @@
     };
 
     // ==========================================
-    // 🌐 WebRTC 萬用資料通道連線 (Signaling)
+    // 🌐 PeerJS 免後端 P2P 信令
     // ==========================================
-    const rtcConfig = { iceServers: [{ urls: ['stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] }] };
-
+    function peerErrorMessage(err) {
+        const type = err && err.type;
+        const map = {
+            'peer-unavailable': '找不到房間，請確認房號與手機端已建立房間',
+            'unavailable-id': '房號已被佔用，請再試一次',
+            'network': '信令網路連線失敗，請檢查網路後再試',
+            'server-error': '信令伺服器發生錯誤，請稍後再試',
+            'socket-error': '信令連線中斷，請檢查網路後再試',
+            'socket-closed': '信令連線已關閉，請重新配對',
+            'browser-incompatible': '此瀏覽器不支援 WebRTC，請改用新版 Chrome/Edge/Safari',
+            'invalid-id': '房號格式不正確',
+            'invalid-key': '信令設定錯誤，請稍後再試',
+            'ssl-unavailable': '安全連線不可用，請用 HTTPS 開啟此頁'
+        };
+        return map[type] || ('連線失敗：' + ((err && err.message) || '未知錯誤'));
+    }
+    function ensurePeerJS() {
+        if(typeof window.Peer === 'undefined') throw new Error('PeerJS 載入失敗，請檢查網路後重新整理頁面');
+    }
     function cleanupConnection() {
         connectionGeneration++;
-        unsubscribers.forEach(fn => { try { fn(); } catch(e) {} }); unsubscribers = [];
-        if(dataChannel) { try { dataChannel.close(); } catch(e) {} dataChannel = null; }
-        if(peerConnection) { try { peerConnection.close(); } catch(e) {} peerConnection = null; }
-        pendingIceCandidates = []; remoteDescriptionReady = false;
-        role = null; roomId = null;
+        if(joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
+        if(dataConn) { try { dataConn.close(); } catch(e) {} dataConn = null; }
+        if(peer) { try { peer.destroy(); } catch(e) {} peer = null; }
+        connected = false; role = null; roomId = null;
         stopGyro(); stopLight(); stopBlow(); applyRoleUI();
     }
-
     window.resetConnection = function() {
         cleanupConnection();
         document.getElementById('room-code-display').innerText = '------';
         setStatus('狀態：未連線');
         window.simpleToast('已中斷連線，可重新配對');
     };
-
-    async function queueOrAddIce(candidate) {
-        if(!peerConnection) return;
-        if(!remoteDescriptionReady) { pendingIceCandidates.push(candidate); return; }
-        try { await peerConnection.addIceCandidate(new RTCIceCandidate(candidate)); } catch(e) { console.warn('ICE candidate 加入失敗', e); }
-    }
-    async function flushIceQueue() {
-        remoteDescriptionReady = true;
-        const queued = pendingIceCandidates; pendingIceCandidates = [];
-        for(const c of queued) { try { await peerConnection.addIceCandidate(new RTCIceCandidate(c)); } catch(e) { console.warn('ICE candidate 加入失敗', e); } }
-    }
-
-    function watchIce(collectionRef) {
-        unsubscribers.push(onSnapshot(collectionRef, snap => {
-            snap.docChanges().forEach(c => { if(c.type === 'added') queueOrAddIce(c.doc.data()); });
-        }, err => console.warn('ICE 監聽失敗', err)));
-    }
-
-    function bindPeerEvents(gen) {
-        peerConnection.onconnectionstatechange = () => {
-            if(gen !== connectionGeneration || !peerConnection) return;
-            const st = peerConnection.connectionState;
-            if(st === 'disconnected') setStatus('⚠️ 狀態：連線中斷，嘗試恢復中…', 'var(--accent)');
-            else if(st === 'failed') failStatus('連線失敗，請中斷後重新配對');
-            else if(st === 'closed') setStatus('狀態：連線已關閉');
-        };
-    }
-    function bindChannelEvents(gen) {
-        dataChannel.onopen = () => {
+    function bindDataConnection(conn, gen) {
+        dataConn = conn;
+        conn.on('open', () => {
             if(gen !== connectionGeneration) return;
+            if(joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
+            connected = true;
             setStatus(role === 'sender' ? '🟢 狀態：已連線！手機準備發送數據' : '🟢 狀態：已連線！準備接收畫面', 'var(--primary)');
             window.simpleToast(role === 'sender' ? '電腦已連接！請切換功能選單！' : '已連接手機！請切換功能選單！');
             applyRoleUI();
-        };
-        dataChannel.onclose = () => { if(gen === connectionGeneration) setStatus('狀態：數據通道已關閉', 'var(--accent)'); };
-        dataChannel.onerror = () => { if(gen === connectionGeneration) failStatus('數據通道發生錯誤'); };
-        dataChannel.onmessage = e => {
-            let data; try { data = JSON.parse(e.data); } catch(err) { return; }
+        });
+        conn.on('data', raw => {
+            let data = raw;
+            if(typeof raw === 'string') { try { data = JSON.parse(raw); } catch(e) { return; } }
+            if(!data || typeof data !== 'object') return;
             if(data.type === 'gyro' && currentLab === 'gyro') updateGyroReceiver(data);
             if(data.type === 'touch' && currentLab === 'touchpad') updateTouchpadReceiver(data);
             if(data.type === 'joy' && currentLab === 'joystick') updateJoystickReceiver(data);
             if(data.type === 'light' && currentLab === 'light') updateLightReceiver(data);
             if(data.type === 'blow' && currentLab === 'blow') updateBlowReceiver(data);
-        };
+        });
+        conn.on('close', () => {
+            if(gen !== connectionGeneration) return;
+            connected = false;
+            setStatus('狀態：連線已關閉，可中斷後重新配對', 'var(--accent)');
+        });
+        conn.on('error', err => { if(gen === connectionGeneration) failStatus(peerErrorMessage(err)); });
+    }
+    function bindPeerCommon(p, gen) {
+        p.on('disconnected', () => {
+            if(gen !== connectionGeneration || !peer || peer.destroyed) return;
+            setStatus('⚠️ 狀態：信令連線中斷，嘗試重新連接…', 'var(--accent)');
+            try { peer.reconnect(); } catch(e) {}
+        });
+        p.on('close', () => {
+            if(gen !== connectionGeneration) return;
+            connected = false;
+            setStatus('狀態：連線已關閉', 'var(--accent)');
+        });
+        p.on('error', err => {
+            if(gen !== connectionGeneration) return;
+            if(err && (err.type === 'unavailable-id' || err.type === 'peer-unavailable')) return;
+            failStatus(peerErrorMessage(err));
+        });
+    }
+    function waitPeerOpen(p, gen) {
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('連接信令伺服器逾時，請檢查網路後再試')), 15000);
+            p.on('open', id => { clearTimeout(timer); if(gen === connectionGeneration) resolve(id); });
+            p.on('error', err => { clearTimeout(timer); reject(err); });
+        });
     }
 
     window.createRoom = async function() {
         if(busy) return;
-        if(!db) { failStatus('Firebase 尚未連線，請檢查網路後重新整理'); return; }
         busy = true;
         try {
+            ensurePeerJS();
             cleanupConnection();
             const gen = connectionGeneration;
             setStatus('狀態：建立房間中…');
-            let roomRef = null;
-            for(let attempt = 0; attempt < 5 && !roomRef; attempt++) {
-                const candidate = Math.floor(100000 + Math.random() * 900000).toString();
-                const ref = doc(db, 'lab_rooms', candidate);
-                const existing = await getDoc(ref);
-                if(!existing.exists()) { roomId = candidate; roomRef = ref; }
-            }
-            if(!roomRef) throw new Error('房號產生失敗，請再試一次');
-            role = 'sender';
-            document.getElementById('room-code-display').innerText = roomId;
-            peerConnection = new RTCPeerConnection(rtcConfig);
-            dataChannel = peerConnection.createDataChannel('labData');
-            bindPeerEvents(gen); bindChannelEvents(gen);
-            peerConnection.onicecandidate = e => { if(e.candidate) addDoc(collection(roomRef, 'senderIce'), e.candidate.toJSON()).catch(err => console.warn(err)); };
-            const offer = await peerConnection.createOffer();
-            await peerConnection.setLocalDescription(offer);
-            await setDoc(roomRef, { offer: { type: offer.type, sdp: offer.sdp }, timestamp: serverTimestamp() });
-            setStatus('狀態：等待對方加入…（房號 ' + roomId + '）');
-            unsubscribers.push(onSnapshot(roomRef, async snap => {
-                if(gen !== connectionGeneration || !peerConnection) return;
-                const data = snap.data();
-                if(data && data.answer && !peerConnection.currentRemoteDescription) {
-                    try {
-                        setStatus('狀態：對方已加入，連線建立中…');
-                        await peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
-                        await flushIceQueue();
-                    } catch(err) { failStatus('連線建立失敗：' + err.message); }
+            let lastErr = null;
+            for(let attempt = 0; attempt < 5; attempt++) {
+                const code = Math.floor(100000 + Math.random() * 900000).toString();
+                const p = new window.Peer(PEER_PREFIX + code);
+                peer = p; bindPeerCommon(p, gen);
+                p.on('connection', conn => {
+                    if(gen !== connectionGeneration) { try { conn.close(); } catch(e) {} return; }
+                    if(dataConn && dataConn.open) { try { conn.close(); } catch(e) {} window.simpleToast('已有裝置連線，拒絕新的連接'); return; }
+                    setStatus('狀態：對方已加入，連線建立中…');
+                    bindDataConnection(conn, gen);
+                });
+                try {
+                    await waitPeerOpen(p, gen);
+                    if(gen !== connectionGeneration) return;
+                    role = 'sender'; roomId = code;
+                    document.getElementById('room-code-display').innerText = code;
+                    setStatus('狀態：等待對方加入…（房號 ' + code + '）');
+                    applyRoleUI();
+                    return;
+                } catch(err) {
+                    lastErr = err;
+                    try { p.destroy(); } catch(e) {}
+                    if(peer === p) peer = null;
+                    if(!err || err.type !== 'unavailable-id') throw err;
                 }
-            }, err => failStatus('房間監聽失敗：' + err.message)));
-            watchIce(collection(roomRef, 'receiverIce'));
-            applyRoleUI();
+            }
+            throw lastErr || new Error('房號產生失敗，請再試一次');
         } catch(err) {
             cleanupConnection();
             document.getElementById('room-code-display').innerText = '------';
-            failStatus('建立房間失敗：' + err.message);
+            failStatus('建立房間失敗：' + peerErrorMessage(err));
         } finally { busy = false; }
     };
 
     window.joinRoom = async function() {
         if(busy) return;
-        if(!db) { failStatus('Firebase 尚未連線，請檢查網路後重新整理'); return; }
         const code = document.getElementById('room-input').value.trim();
         if(!/^\d{6}$/.test(code)) { failStatus('請輸入正確的 6 碼數字房號'); return; }
         busy = true;
         try {
-            setStatus('狀態：查詢房間中…');
-            const roomRef = doc(db, 'lab_rooms', code);
-            const snap = await getDoc(roomRef);
-            if(!snap.exists()) { failStatus('找不到房間，請確認房號是否正確'); return; }
-            const room = snap.data();
-            if(!room.offer) { failStatus('這個房間尚未就緒（無連線資訊），請對方重新建立'); return; }
-            if(room.answer) { failStatus('這個房間已被其他裝置佔用，請對方重新建立房號'); return; }
+            ensurePeerJS();
             cleanupConnection();
             const gen = connectionGeneration;
-            role = 'receiver'; roomId = code;
             setStatus('狀態：連線建立中…');
-            peerConnection = new RTCPeerConnection(rtcConfig);
-            bindPeerEvents(gen);
-            peerConnection.ondatachannel = e => { dataChannel = e.channel; bindChannelEvents(gen); };
-            peerConnection.onicecandidate = e => { if(e.candidate) addDoc(collection(roomRef, 'receiverIce'), e.candidate.toJSON()).catch(err => console.warn(err)); };
-            watchIce(collection(roomRef, 'senderIce'));
-            await peerConnection.setRemoteDescription(new RTCSessionDescription(room.offer));
-            await flushIceQueue();
-            const answer = await peerConnection.createAnswer();
-            await peerConnection.setLocalDescription(answer);
-            await updateDoc(roomRef, { answer: { type: answer.type, sdp: answer.sdp } });
-            setStatus('狀態：已回應，等待數據通道開啟…');
+            const p = new window.Peer();
+            peer = p; bindPeerCommon(p, gen);
+            p.on('error', err => {
+                if(gen !== connectionGeneration) return;
+                if(err && err.type === 'peer-unavailable') {
+                    cleanupConnection();
+                    failStatus(peerErrorMessage(err));
+                }
+            });
+            await waitPeerOpen(p, gen);
+            if(gen !== connectionGeneration) return;
+            role = 'receiver'; roomId = code;
+            const conn = p.connect(PEER_PREFIX + code, { reliable: true });
+            bindDataConnection(conn, gen);
+            joinTimer = setTimeout(() => {
+                if(gen === connectionGeneration && !connected) {
+                    cleanupConnection();
+                    failStatus('連線逾時，請確認房號與手機端已建立房間');
+                }
+            }, 15000);
             applyRoleUI();
         } catch(err) {
             cleanupConnection();
-            failStatus('加入房間失敗：' + err.message);
+            failStatus('加入房間失敗：' + peerErrorMessage(err));
         } finally { busy = false; }
     };
 
     function sendData(payload) {
-        if(dataChannel && dataChannel.readyState === 'open') {
-            try { dataChannel.send(JSON.stringify(payload)); } catch(e) {}
+        if(dataConn && dataConn.open) {
+            try { dataConn.send(payload); } catch(e) {}
         }
     }
 
