@@ -209,6 +209,20 @@
   .empty-note{display:none; color:var(--muted); border:1px dashed var(--line); border-radius:var(--radius); padding:26px; text-align:center}
   .empty-note.show{display:block}
 
+
+  /* ---------- Trophy corner ---------- */
+  .trophy-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:22px}
+  @media (max-width:580px){.trophy-grid{grid-template-columns:1fr}}
+  .trophy{
+    background:linear-gradient(160deg,var(--surface2),var(--surface));
+    border:1px solid var(--line); border-radius:var(--radius); padding:22px;
+    display:flex; flex-direction:column; gap:8px; min-width:0;
+  }
+  .trophy .tic{font-size:26px; width:50px; height:50px; border-radius:13px; display:grid; place-items:center; background:var(--surface); border:1px solid var(--line-soft)}
+  .trophy h3{margin:2px 0 0; font-size:1.02rem; font-weight:850; overflow-wrap:anywhere}
+  .trophy .time{margin:0; font-size:1.7rem; font-weight:900; color:var(--amber); font-variant-numeric:tabular-nums}
+  .trophy p{margin:0; color:var(--muted); font-size:.9rem}
+
   /* ---------- Tips ---------- */
   .tips{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:22px}
   @media (max-width:900px){.tips{grid-template-columns:1fr}}
@@ -397,6 +411,30 @@
 
     </div>
     <p class="empty-note" id="emptyNote">這個分類目前沒有作品，換個分類看看吧。</p>
+  </section>
+
+
+  <!-- Trophy corner -->
+  <section class="wrap" id="trophy" aria-labelledby="trophy-h">
+    <div class="sec-bar" aria-hidden="true"></div>
+    <div class="sec-head">
+      <h2 id="trophy-h">🏆 速通獎盃角</h2>
+      <p>Google Snake 成績，2026-12-12 經 Speedrun.com 驗證通過</p>
+    </div>
+    <div class="trophy-grid">
+      <div class="trophy">
+        <span class="tic" aria-hidden="true">🐍</span>
+        <h3>Classic Mode 25 Apples</h3>
+        <p class="time">00:04.995</p>
+        <p>Bomb・Normal・Small</p>
+      </div>
+      <div class="trophy">
+        <span class="tic" aria-hidden="true">🌉</span>
+        <h3>Bridge Mode 25 Apples</h3>
+        <p class="time">00:53.549</p>
+        <p>1 Apple・Fast・Large</p>
+      </div>
+    </div>
   </section>
 
   <!-- Tips -->
