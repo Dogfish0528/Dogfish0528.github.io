@@ -222,6 +222,9 @@
   .trophy h3{margin:2px 0 0; font-size:1.02rem; font-weight:850; overflow-wrap:anywhere}
   .trophy .time{margin:0; font-size:1.7rem; font-weight:900; color:var(--amber); font-variant-numeric:tabular-nums}
   .trophy p{margin:0; color:var(--muted); font-size:.9rem}
+  .trophy .rank{color:var(--amber); font-weight:850}
+  .trophy-link{display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding:10px 18px; border-radius:999px; background:var(--chip); border:1px solid var(--line); font-weight:750; text-decoration:none}
+  .trophy-link:hover{border-color:var(--amber)}
 
   /* ---------- Tips ---------- */
   .tips{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:22px}
@@ -419,7 +422,7 @@
     <div class="sec-bar" aria-hidden="true"></div>
     <div class="sec-head">
       <h2 id="trophy-h">🏆 速通獎盃角</h2>
-      <p>Google Snake 成績，2026-12-12 經 Speedrun.com 驗證通過</p>
+      <p>Google Snake 與 99 Nights in the Forest 成績，經 Speedrun.com 驗證通過</p>
     </div>
     <div class="trophy-grid">
       <div class="trophy">
@@ -434,7 +437,20 @@
         <p class="time">00:53.549</p>
         <p>1 Apple・Fast・Large</p>
       </div>
+      <div class="trophy">
+        <span class="tic" aria-hidden="true">🌲</span>
+        <h3>99 Nights — All Children（雙人）</h3>
+        <p class="time">9m 07s 467ms</p>
+        <p><span class="rank">第 21 名</span>・2 Players・Classes・Glitchless（Daily Quest Update）・與 YT_weiwei_104 雙人</p>
+      </div>
+      <div class="trophy">
+        <span class="tic" aria-hidden="true">🌲</span>
+        <h3>99 Nights — Max Multiplier（單人）</h3>
+        <p class="time">39m 38s 683ms</p>
+        <p><span class="rank">第 30 名</span>・1 Player・Classes・Glitchless（Meteor Update）</p>
+      </div>
     </div>
+    <a class="trophy-link" href="https://www.speedrun.com/users/YT_dogfish" target="_blank" rel="noopener">🏃 看我的 Speedrun.com 個人頁 →</a>
   </section>
 
   <!-- Tips -->
