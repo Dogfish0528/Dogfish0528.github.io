@@ -24,7 +24,7 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', 'Noto Sans TC', sans-serif; }
     body { 
       margin: 0; overflow: hidden; width: 100vw; height: 100vh; 
-      background: var(--sys-bg) no-repeat center center fixed; background-size: cover; 
+      background-color: #0b3d91; background-image: var(--sys-bg); background-repeat: no-repeat; background-position: center center; background-attachment: fixed; background-size: cover; 
       color: var(--text-main); user-select: none; transition: background 0.5s ease;
     }
     a, button, input { cursor: pointer; outline: none; }
@@ -245,9 +245,23 @@
     .tab-btn:hover { background: rgba(255,255,255,0.1); }
     .tab-btn.active { background: white; color: black; font-weight: bold; }
 
+
+    .wallpaper-thumb-css { width:100%; aspect-ratio:16/9; border-radius:8px; border:2px solid transparent; cursor:pointer; transition:.2s; box-shadow:0 4px 10px rgba(0,0,0,.3); display:flex; align-items:flex-end; padding:8px; font-size:13px; font-weight:700; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.8); }
+    .wallpaper-thumb-css:hover { transform:scale(1.03); }
+    .wallpaper-thumb-css.active { border-color:var(--primary); box-shadow:0 0 15px rgba(0,120,212,.6); }
+    .emoji-icon { font-size:26px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
+    .settings-panel { display:none; } .settings-panel.active { display:block; }
+    .term-wrap { position:absolute; inset:0; display:flex; flex-direction:column; padding:12px; font-family:Consolas,monospace; color:#0f0; background:rgba(0,0,0,.55); }
+    .term-output { flex:1; overflow-y:auto; white-space:pre-wrap; font-size:14px; line-height:1.5; }
+    .term-line { display:flex; gap:8px; align-items:center; }
+    .term-input { flex:1; background:transparent; border:none; outline:none; color:#0f0; font-family:Consolas,monospace; font-size:14px; }
+    .mat-play-btn { margin-top:8px; background:var(--primary); color:#fff; border:none; border-radius:6px; padding:6px 14px; cursor:pointer; font-size:13px; }
+    #os-toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:rgba(20,20,20,.92); color:#fff; padding:10px 18px; border-radius:8px; font-size:14px; z-index:9999; display:none; box-shadow:0 4px 16px rgba(0,0,0,.5); max-width:90vw; text-align:center; }
+    @media (max-width:700px){ .os-window{ max-width:96vw !important; max-height:82vh !important; } .wallpaper-grid{ grid-template-columns:repeat(2,1fr); } }
   </style>
 </head>
 <body>
+  <div id="os-toast"></div>
 
   <div id="desktop-area">
     <div class="desktop-icon" onclick="selectIcon(this)" ondblclick="openWindow('blog')">
@@ -289,7 +303,7 @@
     <div class="context-item" onclick="document.location.reload()">🔄 重新整理</div>
     <div class="context-divider"></div>
     <div class="context-item" onclick="openWindow('settings')">⚙️ 個人化設定</div>
-    <div class="context-item" onclick="openWindow('notepad')">📝 新增文字文件</div>
+    <div class="context-item" onclick="openNotepad('new')">📝 新增文字文件</div>
     <div class="context-divider"></div>
     <div class="context-item" onclick="window.location.href='index.html'" style="color: #ff4444;">🔌 返回一般網頁</div>
   </div>
@@ -336,7 +350,7 @@
 
   <div id="page-notepad" class="os-window" style="width: 600px; height: 400px;">
     <div class="os-title-bar">
-      <div class="os-window-title"><img src="https://img.icons8.com/color/512/notepad.png"> 未命名 - 記事本</div>
+      <div class="os-window-title"><img src="https://img.icons8.com/color/512/notepad.png"> <span id="notepad-title">未命名 - 記事本</span></div>
       <div class="os-window-controls">
         <button class="os-btn" onclick="minimizeWindow('notepad')"><svg viewBox="0 0 10 10"><path d="M0,4 h10 v1 h-10 z"/></svg></button>
         <button class="os-btn os-btn-max" onclick="toggleMaximize(this)"><svg viewBox="0 0 10 10"><path d="M1,1 h8 v8 h-8 z" fill="none" stroke="#fff" stroke-width="1"/></svg></button>
@@ -446,7 +460,7 @@
 
   <div id="page-settings" class="os-window" style="width: 750px; height: 500px;">
     <div class="os-title-bar">
-      <div class="os-window-title"><img src="https://img.icons8.com/color/512/2040/2040504.png"> 設定</div>
+      <div class="os-window-title"><span class="emoji-icon">⚙️</span> 設定</div>
       <div class="os-window-controls">
         <button class="os-btn" onclick="minimizeWindow('settings')"><svg viewBox="0 0 10 10"><path d="M0,4 h10 v1 h-10 z"/></svg></button>
         <button class="os-btn os-btn-max" onclick="toggleMaximize(this)"><svg viewBox="0 0 10 10"><path d="M1,1 h8 v8 h-8 z" fill="none" stroke="#fff" stroke-width="1"/></svg></button>
@@ -455,18 +469,33 @@
     </div>
     <div class="settings-layout">
       <div class="settings-sidebar">
-        <button class="settings-nav active">🖥️ 個人化</button>
-        <button class="settings-nav">🌐 網路</button>
-        <button class="settings-nav">🛡️ 安全性</button>
+        <button class="settings-nav active" onclick="switchSettingsTab(this,'personal')">🖥️ 個人化</button>
+        <button class="settings-nav" onclick="switchSettingsTab(this,'network')">🌐 網路</button>
+        <button class="settings-nav" onclick="switchSettingsTab(this,'security')">🛡️ 安全性</button>
       </div>
       <div class="settings-content">
-        <h2 style="margin-top:0;">選擇您的背景</h2>
-        <p style="color:#aaa;">點擊即可套用至 Dogfish OS 虛擬桌面：</p>
-        <div class="wallpaper-grid">
-          <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=500&auto=format&fit=crop" class="wallpaper-thumb active" onclick="setWallpaper(this, 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop')">
-          <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=500&auto=format&fit=crop" class="wallpaper-thumb" onclick="setWallpaper(this, 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2564&auto=format&fit=crop')">
-          <img src="https://images.unsplash.com/photo-1538370965046-79c0d6907d47?q=80&w=500&auto=format&fit=crop" class="wallpaper-thumb" onclick="setWallpaper(this, 'https://images.unsplash.com/photo-1538370965046-79c0d6907d47?q=80&w=2564&auto=format&fit=crop')">
-          <img src="https://upload.wikimedia.org/wikipedia/en/2/27/Bliss_%28Windows_background%29.jpg" class="wallpaper-thumb" onclick="setWallpaper(this, 'https://upload.wikimedia.org/wikipedia/en/2/27/Bliss_%28Windows_background%29.jpg')" title="XP 經典草地">
+        <div class="settings-panel active" id="settings-personal">
+          <h2 style="margin-top:0;">選擇您的背景</h2>
+          <p style="color:#aaa;">點擊即可套用至 Dogfish OS 虛擬桌面（桌布為內建漸層，不會破圖）：</p>
+          <div class="wallpaper-grid">
+            <div class="wallpaper-thumb-css active" data-wall="bloom" style="background:linear-gradient(135deg,#1b3a8f,#7b2ff7 55%,#f107a3);" onclick="setWallpaper(this,'bloom')">🌌 星雲</div>
+            <div class="wallpaper-thumb-css" data-wall="ocean" style="background:linear-gradient(160deg,#0f2027,#203a43 55%,#2c9db8);" onclick="setWallpaper(this,'ocean')">🌊 深海</div>
+            <div class="wallpaper-thumb-css" data-wall="sunset" style="background:linear-gradient(160deg,#ff9966,#ff5e62 60%,#6a3093);" onclick="setWallpaper(this,'sunset')">🌅 夕陽</div>
+            <div class="wallpaper-thumb-css" data-wall="xp" style="background:linear-gradient(180deg,#3a9bd8 0%,#7ec8f2 45%,#5dbb4a 46%,#2e7d1e 100%);" onclick="setWallpaper(this,'xp')">🌿 XP 經典草地</div>
+            <div class="wallpaper-thumb-css" data-wall="forest" style="background:linear-gradient(160deg,#0b3d2e,#1e7a4f 60%,#a8e063);" onclick="setWallpaper(this,'forest')">🌲 森林</div>
+            <div class="wallpaper-thumb-css" data-wall="night" style="background:radial-gradient(circle at 75% 20%,#f5f3ce 0 6%,transparent 7%),linear-gradient(180deg,#0b1026,#1b2a52 70%,#2d4a7a);" onclick="setWallpaper(this,'night')">🌙 星空夜</div>
+          </div>
+        </div>
+        <div class="settings-panel" id="settings-network">
+          <h2 style="margin-top:0;">🌐 網路</h2>
+          <p style="color:#aaa;">這是示範頁面，顯示你目前裝置的連線狀態：</p>
+          <p id="net-status">偵測中…</p>
+          <button class="dogfish-btn" onclick="refreshNetStatus()">重新偵測</button>
+        </div>
+        <div class="settings-panel" id="settings-security">
+          <h2 style="margin-top:0;">🛡️ 安全性</h2>
+          <p style="color:#aaa;">這是示範頁面。Dogfish OS 是跑在瀏覽器裡的模擬桌面，不會存取你的真實檔案；相機等權限只會在你開啟對應 App 時由瀏覽器詢問。</p>
+          <button class="dogfish-btn" onclick="resetOsData()">清除 Dogfish OS 本機資料（桌布／記事本）</button>
         </div>
       </div>
     </div>
@@ -481,8 +510,12 @@
         <button class="os-btn os-btn-close" onclick="closeWindow('matrix')"><svg viewBox="0 0 10 10"><path d="M0,0 L10,10 M10,0 L0,10" stroke="#fff" stroke-width="1.5"/></svg></button>
       </div>
     </div>
-    <div class="matrix-bg">
+    <div class="matrix-bg" style="position:relative;">
       <canvas id="matrixCanvas" class="matrix-canvas"></canvas>
+      <div class="term-wrap" onclick="document.getElementById('term-input').focus()">
+        <div class="term-output" id="term-output"></div>
+        <div class="term-line"><span>C:\Dogfish&gt;</span><input class="term-input" id="term-input" autocomplete="off" spellcheck="false" placeholder="輸入 help 看指令"></div>
+      </div>
     </div>
   </div>
 
@@ -495,10 +528,15 @@
         <button class="os-btn os-btn-close" onclick="closeCamera()">✕</button>
       </div>
     </div>
-    <div class="camera-container">
-      <video id="camera-stream" class="camera-view" autoplay playsinline></video>
+    <div class="camera-container" style="position:relative;">
+      <video id="camera-stream" class="camera-view" autoplay playsinline muted></video>
+      <div id="camera-status" style="position:absolute; inset:0; display:flex; flex-direction:column; gap:12px; align-items:center; justify-content:center; text-align:center; padding:24px; background:rgba(0,0,0,.75);">
+        <div style="font-size:40px;">📷</div>
+        <div id="camera-status-text">正在請求相機權限…</div>
+        <button class="dogfish-btn" id="camera-retry" style="display:none;" onclick="initCamera()">重新請求相機</button>
+      </div>
       <div class="camera-controls">
-        <button class="camera-capture-btn" onclick="alert('📸 喀嚓！(網頁版暫不支援存檔)')"></button>
+        <button class="camera-capture-btn" title="拍照並下載" onclick="capturePhoto()"></button>
       </div>
     </div>
   </div>
@@ -514,8 +552,10 @@
     <div class="clock-app">
       <div class="big-clock" id="app-clock-time">00:00</div>
       <div class="big-date" id="app-clock-date">2026/06/14</div>
-      <div class="stopwatch-controls">
-        <button class="dogfish-btn" onclick="alert('碼錶功能開發中...')">⏱️ 啟動碼錶</button>
+      <div id="stopwatch-display" style="font-size:34px; font-weight:800; margin:14px 0 8px;">00:00.0</div>
+      <div class="stopwatch-controls" style="display:flex; gap:10px; justify-content:center;">
+        <button class="dogfish-btn" id="sw-toggle" onclick="toggleStopwatch()">⏱️ 開始</button>
+        <button class="dogfish-btn" style="background:rgba(255,255,255,0.15);" onclick="resetStopwatch()">重置</button>
       </div>
     </div>
   </div>
@@ -529,21 +569,25 @@
       </div>
     </div>
     <div class="weather-app">
-      <div style="font-size:20px; font-weight:bold;">台南市, 新營區</div>
-      <div class="weather-temp">28°C</div>
-      <div class="weather-desc">🌤️ 晴時多雲</div>
-      <div class="weather-forecast">
-        <div class="forecast-card"><div>明天</div><div style="font-size:30px;">☀️</div><div>30°C</div></div>
-        <div class="forecast-card"><div>後天</div><div style="font-size:30px;">🌧️</div><div>26°C</div></div>
-        <div class="forecast-card"><div>大後天</div><div style="font-size:30px;">☁️</div><div>27°C</div></div>
+      <div style="display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap;">
+        <select id="weather-city" onchange="loadWeather()" style="padding:8px 12px; border-radius:8px; font-size:15px;">
+          <option value="25.033,121.565,台北市">台北市</option>
+          <option value="24.137,120.686,台中市">台中市</option>
+          <option value="22.999,120.227,台南市" selected>台南市</option>
+          <option value="23.310,120.311,台南市新營區">台南市新營區</option>
+          <option value="22.627,120.301,高雄市">高雄市</option>
+        </select>
+        <button class="dogfish-btn" style="padding:8px 14px;" onclick="loadWeather()">更新</button>
       </div>
+      <div id="weather-body" style="margin-top:14px;">載入真實天氣中…（資料來源 Open-Meteo）</div>
     </div>
   </div>
 
   <div id="start-menu">
-    <input type="text" class="start-search" placeholder="輸入以搜尋應用程式、設定與檔案...">
-    <div class="start-section-title"><span>已釘選</span><button class="dogfish-btn" style="padding:4px 8px; font-size:11px; background:rgba(255,255,255,0.1);">所有應用程式 ></button></div>
-    <div class="start-grid">
+    <input type="text" class="start-search" id="start-search" placeholder="輸入以搜尋應用程式...（Enter 開啟第一個）">
+    <div class="start-section-title"><span id="start-section-label">已釘選</span><button class="dogfish-btn" style="padding:4px 8px; font-size:11px; background:rgba(255,255,255,0.1);" onclick="showAllApps()">所有應用程式 ></button></div>
+    <div id="start-no-result" style="display:none; padding:14px; color:#bbb; font-size:14px;">找不到符合的應用程式</div>
+    <div class="start-grid" id="start-grid">
       <button class="start-app" onclick="openWindow('blog')"><img src="https://img.icons8.com/color/512/windows-11.png"><span>系統核心</span></button>
       <button class="start-app" onclick="openWindow('browser')"><img src="https://img.icons8.com/color/512/ms-edge-new.png"><span>Edge</span></button>
       <button class="start-app" onclick="openWindow('materials')"><img src="https://img.icons8.com/color/512/folder-invoices--v1.png"><span>素材庫</span></button>
@@ -555,11 +599,11 @@
       <button class="start-app" onclick="openWindow('clock')"><img src="https://img.icons8.com/color/512/clock--v1.png"><span>時鐘</span></button>
       <button class="start-app" onclick="openWindow('minesweeper')"><img src="https://img.icons8.com/color/512/mine-cart.png"><span>踩地雷</span></button>
       <button class="start-app" onclick="openWindow('matrix')"><img src="https://img.icons8.com/color/512/console.png"><span>終端機</span></button>
-      <button class="start-app" onclick="openWindow('settings')"><img src="https://img.icons8.com/color/512/2040/2040504.png"><span>設定</span></button>
+      <button class="start-app" onclick="openWindow('settings')"><span class="emoji-icon">⚙️</span><span>設定</span></button>
     </div>
     
     <div class="start-section-title" style="margin-top:10px;">建議</div>
-    <div style="display:flex; gap:15px; padding:10px; background:rgba(255,255,255,0.05); border-radius:8px; cursor:pointer;" onclick="openWindow('notepad')">
+    <div style="display:flex; gap:15px; padding:10px; background:rgba(255,255,255,0.05); border-radius:8px; cursor:pointer;" onclick="openNotepad('readme')">
         <img src="https://img.icons8.com/color/512/notepad.png" style="width:32px; height:32px;">
         <div style="display:flex; flex-direction:column; justify-content:center;">
             <span style="font-size:13px; font-weight:bold;">readme.txt</span><span style="font-size:11px; color:#aaa;">剛剛修改過</span>
@@ -568,7 +612,7 @@
     
     <div class="start-power">
       <div class="user-profile">
-        <img src="https://via.placeholder.com/100/1db954/fff?text=D" alt="User">
+        <span class="emoji-icon" style="width:32px;height:32px;border-radius:50%;background:#1db954;font-size:18px;">🐶</span>
         <span>Dogfish Admin</span>
       </div>
       <button class="power-btn" onclick="window.location.href='index.html'" title="關機 (回網頁版)">
@@ -614,7 +658,7 @@
         <img src="https://img.icons8.com/color/512/mine-cart.png">
       </button>
       <button id="task-tab-settings" class="taskbar-btn" onclick="clickTaskbarTab('settings')" style="display:none;" title="設定">
-        <img src="https://img.icons8.com/color/512/2040/2040504.png">
+        <span class="emoji-icon">⚙️</span>
       </button>
       <button id="task-tab-matrix" class="taskbar-btn" onclick="clickTaskbarTab('matrix')" style="display:none;" title="終端機">
         <img src="https://img.icons8.com/color/512/console.png">
@@ -659,6 +703,8 @@
             if(pageId === 'matrix' && !window.matrixInterval) initMatrix();
             if(pageId === 'minesweeper' && !window.mineInited) { initMinesweeper(); window.mineInited = true; }
             if(pageId === 'camera' && !window.cameraStream) initCamera();
+            if(pageId === 'weather') loadWeather();
+            if(pageId === 'matrix') setTimeout(()=>{ const ti=document.getElementById('term-input'); if(ti) ti.focus(); },80);
         }
         if(tab) {
             tab.style.display = 'flex';
@@ -810,18 +856,50 @@
         }
     }
     setInterval(updateClock, 1000); updateClock();
+    let toastTimer=null;
+    window.osToast=function(msg){ const t=document.getElementById('os-toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display='none',2600); };
 
     // ---------------------------------------------------------
     // 2. Apps: 設定 (Wallpaper)
     // ---------------------------------------------------------
-    window.setWallpaper = function(element, url) {
-        document.querySelectorAll('.wallpaper-thumb').forEach(thumb => thumb.classList.remove('active'));
-        element.classList.add('active');
-        document.body.style.backgroundImage = `url('${url}')`;
-        localStorage.setItem('dogfish_wallpaper', url);
+    const WALLPAPERS = {
+        bloom:'linear-gradient(135deg,#1b3a8f,#7b2ff7 55%,#f107a3)',
+        ocean:'linear-gradient(160deg,#0f2027,#203a43 55%,#2c9db8)',
+        sunset:'linear-gradient(160deg,#ff9966,#ff5e62 60%,#6a3093)',
+        xp:'linear-gradient(180deg,#3a9bd8 0%,#7ec8f2 45%,#5dbb4a 46%,#2e7d1e 100%)',
+        forest:'linear-gradient(160deg,#0b3d2e,#1e7a4f 60%,#a8e063)',
+        night:'radial-gradient(circle at 75% 20%,#f5f3ce 0 6%,transparent 7%),linear-gradient(180deg,#0b1026,#1b2a52 70%,#2d4a7a)'
+    };
+    function applyWallpaper(id){
+        if(!WALLPAPERS[id]) id='bloom';
+        document.body.style.backgroundImage = WALLPAPERS[id];
+        document.querySelectorAll('.wallpaper-thumb-css').forEach(t=>t.classList.toggle('active', t.dataset.wall===id));
+        return id;
     }
+    window.setWallpaper = function(element, id) {
+        const applied = applyWallpaper(id);
+        localStorage.setItem('dogfish_wallpaper', applied);
+        osToast('🖼️ 桌布已套用');
+    }
+    // 舊版存的是圖片 URL（可能已破圖導致全白），不是已知 id 就自動回復預設
     let savedWall = localStorage.getItem('dogfish_wallpaper');
-    if (savedWall) { document.body.style.backgroundImage = `url('${savedWall}')`; }
+    if (savedWall && !WALLPAPERS[savedWall]) { localStorage.removeItem('dogfish_wallpaper'); savedWall = null; }
+    applyWallpaper(savedWall || 'bloom');
+    window.switchSettingsTab = function(btn, name){
+        document.querySelectorAll('.settings-nav').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.settings-panel').forEach(pn=>pn.classList.toggle('active', pn.id==='settings-'+name));
+        if(name==='network') refreshNetStatus();
+    }
+    window.refreshNetStatus = function(){
+        const el=document.getElementById('net-status'); if(!el) return;
+        el.textContent = navigator.onLine ? '✅ 目前裝置已連上網路（瀏覽器回報 online）' : '⚠️ 目前裝置似乎離線（瀏覽器回報 offline）';
+    }
+    window.resetOsData = function(){
+        ['dogfish_wallpaper','dogfish_notepad','dogfish_notepad_new'].forEach(k=>localStorage.removeItem(k));
+        applyWallpaper('bloom');
+        osToast('🧹 已清除 Dogfish OS 本機資料，桌布回復預設');
+    }
 
 
     // ---------------------------------------------------------
@@ -829,22 +907,28 @@
     // ---------------------------------------------------------
     let calcStr = "0";
     let calcEvalStr = "";
+    let calcError = false;
     
     window.calcInput = function(action) {
         const resDisp = document.getElementById('calc-result');
         const hisDisp = document.getElementById('calc-history');
 
         if (action === 'clear') {
-            calcStr = "0"; calcEvalStr = ""; hisDisp.innerText = "";
+            calcStr = "0"; calcEvalStr = ""; calcError = false; hisDisp.innerText = "";
+        } else if (calcError && /[0-9.]/.test(action)) {
+            calcError = false; calcEvalStr = ""; hisDisp.innerText = "";
+            calcStr = action === '.' ? "0." : action;
+        } else if (calcError) {
+            return;
         } else if (action === '=') {
             try {
                 let finalEval = calcEvalStr + calcStr;
                 let result = eval(finalEval);
-                if (!isFinite(result)) result = "錯誤";
                 hisDisp.innerText = finalEval.replace(/\*/g, '×').replace(/\//g, '÷') + " =";
-                calcStr = result.toString();
+                if (!isFinite(result) || isNaN(result)) { calcStr = "錯誤"; calcError = true; }
+                else calcStr = result.toString();
                 calcEvalStr = "";
-            } catch (e) { calcStr = "錯誤"; }
+            } catch (e) { calcStr = "錯誤"; calcError = true; calcEvalStr = ""; }
         } else if (['+', '-', '*', '/'].includes(action)) {
             calcEvalStr += calcStr + action;
             hisDisp.innerText = calcEvalStr.replace(/\*/g, '×').replace(/\//g, '÷');
@@ -889,33 +973,67 @@
         container.innerHTML = '';
         
         let listToRender = fetchedMaterialsList;
-        // 🌟 防呆：如果 Firebase 是空的，自動注入高級假資料 🌟
         if (listToRender.length === 0) {
+            const svgImg = (label,c1,c2,emoji) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><text x="200" y="190" font-size="110" text-anchor="middle">${emoji}</text><text x="200" y="300" font-size="34" fill="white" text-anchor="middle" font-family="sans-serif">${label}</text></svg>`);
             listToRender = [
-                { id: 'm1', fileName: "Cyberpunk City", category: "圖片", fileUrl: "https://images.unsplash.com/photo-1515630278258-407f66498911?w=500&q=80" },
-                { id: 'm2', fileName: "Retro Synthwave", category: "圖片", fileUrl: "https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?w=500&q=80" },
-                { id: 'm3', fileName: "System Warning", category: "音效", btnStyle: "#ff1744", fileUrl:"#" },
-                { id: 'm4', fileName: "Level Up", category: "音效", btnStyle: "#1db954", fileUrl:"#" },
-                { id: 'm5', fileName: "Dogfish 主題曲", category: "音樂", albumName: "精選輯", coverUrl: "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=500&q=80", tracks: [] }
+                { id:'m1', fileName:"賽博城市夜景", category:"圖片", fileUrl: svgImg('賽博城市','#1a0533','#ff2e88','🌆') },
+                { id:'m2', fileName:"復古合成波夕陽", category:"圖片", fileUrl: svgImg('合成波','#2b0a4a','#ff9966','🌇') },
+                { id:'m3', fileName:"系統警告音", category:"音效", btnStyle:"#ff1744", notes:[[880,.15],[880,.15],[660,.3]] },
+                { id:'m4', fileName:"升級音效", category:"音效", btnStyle:"#1db954", notes:[[523,.12],[659,.12],[784,.12],[1047,.3]] },
+                { id:'m5', fileName:"小星星（合成旋律）", category:"音樂", notes:[[262,.35],[262,.35],[392,.35],[392,.35],[440,.35],[440,.35],[392,.7],[349,.35],[349,.35],[330,.35],[330,.35],[294,.35],[294,.35],[262,.7]] },
+                { id:'m6', fileName:"歡樂頌（合成旋律）", category:"音樂", notes:[[330,.35],[330,.35],[349,.35],[392,.35],[392,.35],[349,.35],[330,.35],[294,.35],[262,.35],[262,.35],[294,.35],[330,.35],[330,.5],[294,.15],[294,.7]] }
             ];
         }
 
         listToRender.forEach(d => {
-            if(filterCat !== '全部' && !d.category.includes(filterCat)) return;
+            if(filterCat !== '全部' && !(d.category===filterCat || (filterCat==='音樂' && d.category==='音效'))) return;
 
             const c = document.createElement('div');
             c.className = 'material-item';
             
+            const esc = t => String(t||'').replace(/[<>&"]/g,'');
             if (d.category === '圖片' || d.category === 'GIF') {
-                c.innerHTML = `<img src="${d.fileUrl}" class="mat-mock-img"><strong style="font-size:14px;">${d.fileName}</strong>`;
-            } else if (d.category === '音效') {
-                c.innerHTML = `<div style="width:60px;height:60px;border-radius:50%;background:${d.btnStyle||'#ff1744'};margin:0 auto 10px;box-shadow:0 4px 10px rgba(0,0,0,0.5);"></div><strong style="font-size:14px;">${d.fileName}</strong>`;
-            } else if (d.category === '音樂' || d.albumName) {
-                let img = d.coverUrl || 'https://via.placeholder.com/150/333/fff?text=Album';
-                c.innerHTML = `<img src="${img}" class="mat-mock-img"><strong style="font-size:14px;">${d.albumName || d.fileName}</strong>`;
+                c.innerHTML = `<img src="${d.fileUrl}" class="mat-mock-img" alt="${esc(d.fileName)}"><strong style="font-size:14px;">${esc(d.fileName)}</strong><div style="font-size:11px;color:#aaa;margin-top:4px;">點擊放大預覽</div>`;
+                c.style.cursor='pointer';
+                c.onclick=()=>previewMaterial(d.fileUrl, d.fileName);
+            } else if (d.category === '音效' || d.category === '音樂' || d.albumName) {
+                const label = d.fileName || d.albumName;
+                c.innerHTML = `<div style="width:60px;height:60px;border-radius:50%;background:${d.btnStyle||'#7b2ff7'};margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 10px rgba(0,0,0,0.5);">🎵</div><strong style="font-size:14px;">${esc(label)}</strong><br><button class="mat-play-btn">▶️ 播放</button>`;
+                const btn=c.querySelector('.mat-play-btn');
+                btn.onclick=(e)=>{ e.stopPropagation(); toggleMaterialAudio(d, btn); };
+            } else {
+                c.innerHTML = `<strong style="font-size:14px;">${esc(d.fileName||'未命名')}</strong>`;
             }
             container.appendChild(c);
         });
+    }
+
+    let matAudioCtx=null, matPlaying=null;
+    function stopMaterialAudio(){ if(matPlaying){ matPlaying.nodes.forEach(n=>{try{n.stop()}catch(e){}}); if(matPlaying.btn) matPlaying.btn.textContent='▶️ 播放'; matPlaying=null; } }
+    window.toggleMaterialAudio = function(d, btn){
+        if(matPlaying && matPlaying.id===d.id){ stopMaterialAudio(); return; }
+        stopMaterialAudio();
+        if(!d.notes || !d.notes.length){ osToast('🎵 這首是示範項目，沒有可播放的旋律資料'); return; }
+        matAudioCtx = matAudioCtx || new (window.AudioContext||window.webkitAudioContext)();
+        if(matAudioCtx.state==='suspended') matAudioCtx.resume();
+        const nodes=[]; let t=matAudioCtx.currentTime+0.05;
+        d.notes.forEach(([freq,dur])=>{
+            const o=matAudioCtx.createOscillator(), g=matAudioCtx.createGain();
+            o.type='triangle'; o.frequency.value=freq;
+            g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.25,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+            o.connect(g).connect(matAudioCtx.destination); o.start(t); o.stop(t+dur+0.05); nodes.push(o); t+=dur;
+        });
+        matPlaying={id:d.id, nodes, btn}; btn.textContent='⏸️ 暫停';
+        const total=(t-matAudioCtx.currentTime)*1000;
+        setTimeout(()=>{ if(matPlaying && matPlaying.id===d.id) stopMaterialAudio(); }, total+100);
+    }
+    window.previewMaterial = function(url, name){
+        let ov=document.getElementById('mat-preview');
+        if(!ov){ ov=document.createElement('div'); ov.id='mat-preview';
+            ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9998;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;cursor:pointer;padding:24px;';
+            ov.onclick=()=>ov.style.display='none'; document.body.appendChild(ov); }
+        ov.innerHTML=`<img src="${url}" style="max-width:88vw;max-height:76vh;border-radius:10px;"><div style="color:#fff;font-size:16px;">${String(name||'').replace(/[<>&"]/g,'')}（點擊任意處關閉）</div>`;
+        ov.style.display='flex';
     }
 
     // ---------------------------------------------------------
@@ -962,25 +1080,71 @@
         }
         window.matrixInterval = setInterval(drawMatrix, 33);
     }
+    function termPrint(text){ const o=document.getElementById('term-output'); o.textContent += text + '\n'; o.scrollTop=o.scrollHeight; }
+    termPrint('Dogfish OS 命令提示字元 [版本 26H2]');
+    termPrint('輸入 help 查看可用指令。');
+    document.getElementById('term-input').addEventListener('keydown', (e)=>{
+        if(e.key!=='Enter') return;
+        const raw=e.target.value; e.target.value='';
+        termPrint('C:\\Dogfish> ' + raw);
+        const parts=raw.trim().split(/\s+/); const cmd=(parts[0]||'').toLowerCase(); const arg=parts.slice(1).join(' ');
+        if(!cmd) return;
+        else if(cmd==='help') termPrint('可用指令：help、echo <文字>、cls、date、time、ver、whoami、matrix on/off、open <app>（blog/materials/browser/notepad/paint/calc/camera/weather/clock/minesweeper/settings）');
+        else if(cmd==='echo') termPrint(arg);
+        else if(cmd==='cls'){ document.getElementById('term-output').textContent=''; }
+        else if(cmd==='date') termPrint(new Date().toLocaleDateString('zh-TW'));
+        else if(cmd==='time') termPrint(new Date().toLocaleTimeString('zh-TW'));
+        else if(cmd==='ver') termPrint('Dogfish OS 11 Pro 版本 26H2 (OS 組建 22631.3737)');
+        else if(cmd==='whoami') termPrint('dogfish\\admin');
+        else if(cmd==='matrix'){
+            if(arg==='off'){ clearInterval(window.matrixInterval); window.matrixInterval=null; const c=document.getElementById('matrixCanvas'); c.getContext('2d').clearRect(0,0,c.width,c.height); termPrint('Matrix 雨已關閉'); }
+            else if(arg==='on'){ if(!window.matrixInterval) initMatrix(); termPrint('Matrix 雨已開啟'); }
+            else termPrint('用法：matrix on 或 matrix off');
+        }
+        else if(cmd==='open'){
+            const apps=['blog','materials','browser','notepad','paint','calc','camera','weather','clock','minesweeper','settings','matrix'];
+            if(apps.includes(arg)){ termPrint('正在開啟 '+arg+' …'); openWindow(arg); }
+            else termPrint('找不到 App：'+arg+'（輸入 help 看清單）');
+        }
+        else termPrint('「'+cmd+'」不是可辨識的指令，輸入 help 查看可用指令。');
+    });
 
     // ---------------------------------------------------------
     // 7. Apps: 記事本 (Notepad)
     // ---------------------------------------------------------
     const noteArea = document.getElementById('notepad-text');
-    noteArea.value = localStorage.getItem('dogfish_notepad') || '';
+    let notepadMode = 'normal';
+    const README_TEXT = '歡迎使用 Dogfish OS！\n\n這是 readme.txt（唯讀說明文件）。\n\n• 桌面圖示點兩下開啟 App\n• 開始選單可以搜尋 App，Enter 開啟第一個\n• 右鍵桌面可以換桌布、新增文字文件\n• 終端機輸入 help 看指令\n\n祝玩得開心 🐶';
+    function setNotepadMode(mode){
+        notepadMode = mode;
+        const title=document.getElementById('notepad-title');
+        if(mode==='readme'){ title.textContent='readme.txt - 記事本（唯讀）'; noteArea.value=README_TEXT; noteArea.readOnly=true; }
+        else if(mode==='new'){ title.textContent='新增文字文件 - 記事本'; noteArea.value=localStorage.getItem('dogfish_notepad_new')||''; noteArea.readOnly=false; }
+        else { title.textContent='未命名 - 記事本'; noteArea.value=localStorage.getItem('dogfish_notepad')||''; noteArea.readOnly=false; }
+    }
+    setNotepadMode('normal');
+    window.openNotepad = function(mode){ setNotepadMode(mode||'normal'); openWindow('notepad'); }
     window.saveNotepad = function() {
-        localStorage.setItem('dogfish_notepad', noteArea.value);
-        alert('💾 檔案已儲存至系統快取！');
+        if(notepadMode==='readme'){ osToast('📄 readme.txt 是唯讀說明，不能儲存'); return; }
+        localStorage.setItem(notepadMode==='new'?'dogfish_notepad_new':'dogfish_notepad', noteArea.value);
+        osToast('💾 已儲存');
     }
     window.clearNotepad = function() {
-        if(confirm('確定要清空嗎？')) { noteArea.value = ''; localStorage.removeItem('dogfish_notepad'); }
+        if(notepadMode==='readme'){ osToast('📄 readme.txt 是唯讀說明，不能清除'); return; }
+        noteArea.value='';
+        localStorage.removeItem(notepadMode==='new'?'dogfish_notepad_new':'dogfish_notepad');
+        osToast('🧹 已清空');
+        noteArea.focus();
     }
 
     // ---------------------------------------------------------
     // 8. Apps: Edge 瀏覽器
     // ---------------------------------------------------------
     window.loadBrowserUrl = function(url) {
-        if(!url.startsWith('http')) url = 'https://' + url;
+        url = (url||'').trim(); if(!url) return;
+        const isUrl = /^https?:\/\//i.test(url) || /^[^\s]+\.[a-z]{2,}(\/[^\s]*)?$/i.test(url);
+        if(!isUrl) url = 'https://www.bing.com/search?q=' + encodeURIComponent(url);
+        else if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
         document.getElementById('browser-input').value = url;
         document.getElementById('browser-iframe').src = url;
     }
@@ -989,7 +1153,13 @@
     // 9. Apps: 踩地雷 (Minesweeper)
     // ---------------------------------------------------------
     let mineBoard = [], mineRows = 9, mineCols = 9, mineCount = 10, mineGameOver = false, mineFlags = 0;
-    function initMinesweeper() {
+    let mineTimer=null, mineSeconds=0, mineStarted=false;
+    function stopMineTimer(){ if(mineTimer){ clearInterval(mineTimer); mineTimer=null; } }
+    function startMineTimer(){ if(mineStarted) return; mineStarted=true;
+        mineTimer=setInterval(()=>{ mineSeconds=Math.min(999,mineSeconds+1); document.getElementById('mine-timer').innerText=String(mineSeconds).padStart(3,'0'); },1000); }
+    window.initMinesweeper = function() {
+        stopMineTimer(); mineSeconds=0; mineStarted=false;
+        document.getElementById('mine-timer').innerText='000';
         const grid = document.getElementById('mine-grid'); grid.innerHTML = '';
         document.getElementById('mine-face').innerText = '🙂'; document.getElementById('mine-count').innerText = '010';
         mineBoard = []; mineGameOver = false; mineFlags = 0;
@@ -1027,13 +1197,14 @@
     
     function clickMine(r, c) {
         if(mineGameOver || mineBoard[r][c].revealed || mineBoard[r][c].flagged) return;
+        startMineTimer();
         let cell = mineBoard[r][c]; cell.revealed = true;
         let div = document.getElementById(`mine-${r}-${c}`);
         div.classList.add('revealed');
         if(cell.isMine) {
             div.classList.add('mine'); div.innerText = '💣';
             document.getElementById('mine-face').innerText = '😵';
-            mineGameOver = true;
+            mineGameOver = true; stopMineTimer();
             for(let i=0; i<mineRows; i++) for(let j=0; j<mineCols; j++) {
                 if(mineBoard[i][j].isMine) { document.getElementById(`mine-${i}-${j}`).innerText = '💣'; document.getElementById(`mine-${i}-${j}`).classList.add('revealed'); }
             }
@@ -1046,6 +1217,13 @@
                 for(let i=-1; i<=1; i++) for(let j=-1; j<=1; j++) {
                     if(r+i>=0 && r+i<mineRows && c+j>=0 && c+j<mineCols) clickMine(r+i, c+j);
                 }
+            }
+            let revealedCount=0;
+            for(let i=0;i<mineRows;i++) for(let j=0;j<mineCols;j++) if(mineBoard[i][j].revealed && !mineBoard[i][j].isMine) revealedCount++;
+            if(revealedCount === mineRows*mineCols - mineCount && !mineGameOver){
+                mineGameOver=true; stopMineTimer();
+                document.getElementById('mine-face').innerText='😎';
+                osToast('🎉 恭喜過關！用時 '+mineSeconds+' 秒，點笑臉再玩一局');
             }
         }
     }
@@ -1063,18 +1241,37 @@
     // 10. Apps: 相機 (Camera)
     // ---------------------------------------------------------
     window.cameraStream = null;
-    function initCamera() {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            navigator.mediaDevices.getUserMedia({ video: true })
-            .then(function (stream) {
-                window.cameraStream = stream;
-                const video = document.getElementById('camera-stream');
-                video.srcObject = stream;
-            })
-            .catch(function (error) {
-                console.log("相機權限被拒絕或無設備", error);
-            });
+    window.initCamera = function() {
+        const status=document.getElementById('camera-status');
+        const text=document.getElementById('camera-status-text');
+        const retry=document.getElementById('camera-retry');
+        status.style.display='flex'; retry.style.display='none';
+        text.textContent='正在請求相機權限…';
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+            text.textContent='⚠️ 這個瀏覽器不支援相機，或頁面不是安全連線（需要 https / localhost）。';
+            retry.style.display='inline-block'; return;
         }
+        navigator.mediaDevices.getUserMedia({ video: true })
+        .then(function (stream) {
+            window.cameraStream = stream;
+            const video = document.getElementById('camera-stream');
+            video.srcObject = stream;
+            status.style.display='none';
+        })
+        .catch(function (error) {
+            const msg = error && error.name==='NotAllowedError' ? '⚠️ 相機權限被拒絕。請在瀏覽器網址列旁允許相機後再試。'
+                : error && error.name==='NotFoundError' ? '⚠️ 找不到相機裝置。'
+                : '⚠️ 無法開啟相機（'+(error&&error.name?error.name:'未知錯誤')+'）。';
+            text.textContent=msg; retry.style.display='inline-block';
+        });
+    }
+    window.capturePhoto = function(){
+        const video=document.getElementById('camera-stream');
+        if(!window.cameraStream || !video.videoWidth){ osToast('📷 相機還沒開啟，無法拍照'); return; }
+        const c=document.createElement('canvas'); c.width=video.videoWidth; c.height=video.videoHeight;
+        c.getContext('2d').drawImage(video,0,0);
+        const a=document.createElement('a'); a.href=c.toDataURL('image/png'); a.download='dogfish-photo.png'; a.click();
+        osToast('📸 照片已下載');
     }
     window.closeCamera = function() {
         if(window.cameraStream) {
@@ -1083,6 +1280,83 @@
         }
         closeWindow('camera');
     }
+
+    // ---------------------------------------------------------
+    // 11. 開始選單搜尋 / 所有應用程式
+    // ---------------------------------------------------------
+    const startSearch=document.getElementById('start-search');
+    function filterStartApps(){
+        const q=startSearch.value.trim().toLowerCase(); let visible=0;
+        document.querySelectorAll('#start-grid .start-app').forEach(app=>{
+            const show=!q || app.textContent.toLowerCase().includes(q);
+            app.style.display=show?'':'none'; if(show) visible++;
+        });
+        document.getElementById('start-no-result').style.display=visible?'none':'block';
+        document.getElementById('start-section-label').textContent=q?'搜尋結果':'已釘選';
+        return visible;
+    }
+    startSearch.addEventListener('input', filterStartApps);
+    startSearch.addEventListener('keydown', (e)=>{
+        if(e.key!=='Enter') return;
+        const first=[...document.querySelectorAll('#start-grid .start-app')].find(a=>a.style.display!=='none');
+        if(first) first.click(); else osToast('🔍 找不到符合的應用程式');
+    });
+    window.showAllApps=function(){
+        startSearch.value=''; filterStartApps();
+        document.getElementById('start-section-label').textContent='所有應用程式';
+        startSearch.focus();
+    };
+
+    // ---------------------------------------------------------
+    // 12. 時鐘碼錶
+    // ---------------------------------------------------------
+    let swRunning=false, swStart=0, swElapsed=0, swTimer=null;
+    function renderStopwatch(){
+        const ms=swElapsed+(swRunning?Date.now()-swStart:0);
+        const m=Math.floor(ms/60000), sec=Math.floor(ms%60000/1000), t=Math.floor(ms%1000/100);
+        document.getElementById('stopwatch-display').textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'.'+t;
+    }
+    window.toggleStopwatch=function(){
+        const btn=document.getElementById('sw-toggle');
+        if(swRunning){ swElapsed+=Date.now()-swStart; swRunning=false; clearInterval(swTimer); btn.textContent='⏱️ 繼續'; }
+        else { swStart=Date.now(); swRunning=true; swTimer=setInterval(renderStopwatch,100); btn.textContent='⏸️ 暫停'; }
+        renderStopwatch();
+    };
+    window.resetStopwatch=function(){
+        swRunning=false; swElapsed=0; clearInterval(swTimer);
+        document.getElementById('sw-toggle').textContent='⏱️ 開始'; renderStopwatch();
+    };
+
+    // ---------------------------------------------------------
+    // 13. 天氣（Open-Meteo 真實資料）
+    // ---------------------------------------------------------
+    const WEATHER_CODES={0:['☀️','晴天'],1:['🌤️','大致晴朗'],2:['⛅','局部多雲'],3:['☁️','陰天'],45:['🌫️','有霧'],48:['🌫️','霧凇'],51:['🌦️','毛毛雨'],53:['🌦️','毛毛雨'],55:['🌦️','毛毛雨'],61:['🌧️','小雨'],63:['🌧️','中雨'],65:['🌧️','大雨'],80:['🌦️','陣雨'],81:['🌧️','陣雨'],82:['⛈️','大陣雨'],95:['⛈️','雷陣雨'],96:['⛈️','雷陣雨夾冰雹'],99:['⛈️','雷陣雨夾冰雹']};
+    let weatherLoading=false;
+    window.loadWeather=async function(){
+        if(weatherLoading) return; weatherLoading=true;
+        const body=document.getElementById('weather-body');
+        const [lat,lon,name]=document.getElementById('weather-city').value.split(',');
+        body.innerHTML='載入真實天氣中…（資料來源 Open-Meteo）';
+        try{
+            const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTaipei&forecast_days=4`;
+            const res=await fetch(url); if(!res.ok) throw new Error('HTTP '+res.status);
+            const d=await res.json(); const cur=d.current;
+            const [icon,desc]=WEATHER_CODES[cur.weather_code]||['🌡️','天氣代碼 '+cur.weather_code];
+            let cards='';
+            const dayNames=['今天','明天','後天','大後天'];
+            for(let i=0;i<Math.min(4,d.daily.time.length);i++){
+                const [di]=WEATHER_CODES[d.daily.weather_code[i]]||['🌡️'];
+                cards+=`<div class="forecast-card"><div>${dayNames[i]}</div><div style="font-size:30px;">${di}</div><div>${Math.round(d.daily.temperature_2m_min[i])}–${Math.round(d.daily.temperature_2m_max[i])}°C</div></div>`;
+            }
+            body.innerHTML=`<div style="font-size:20px;font-weight:bold;">${name}</div>
+                <div class="weather-temp">${Math.round(cur.temperature_2m)}°C</div>
+                <div class="weather-desc">${icon} ${desc}・濕度 ${cur.relative_humidity_2m}%・風速 ${Math.round(cur.wind_speed_10m)} km/h</div>
+                <div style="font-size:12px;color:#ddd;margin-top:4px;">即時資料：Open-Meteo（${cur.time.replace('T',' ')}）</div>
+                <div class="weather-forecast">${cards}</div>`;
+        }catch(e){
+            body.innerHTML='⚠️ 無法取得天氣資料（可能是網路問題）。這裡不會顯示假資料，請稍後按「更新」再試。';
+        }finally{ weatherLoading=false; }
+    };
 
     // 開機自動顯示桌面與大廳
     window.onload = () => {
