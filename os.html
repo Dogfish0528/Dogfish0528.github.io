@@ -23,7 +23,7 @@
 
     * { box-sizing: border-box; font-family: 'Segoe UI', 'Noto Sans TC', sans-serif; }
     body { 
-      margin: 0; overflow: hidden; width: 100vw; height: 100vh; 
+      margin: 0; overflow: hidden; width: 100vw; height: 100vh; height: 100dvh; position: fixed; inset: 0; 
       background-color: #0b3d91; background-image: var(--sys-bg); background-repeat: no-repeat; background-position: center center; background-attachment: fixed; background-size: cover; 
       color: var(--text-main); user-select: none; transition: background 0.5s ease;
     }
@@ -38,7 +38,7 @@
        桌面與滑鼠右鍵選單 (Desktop)
     ========================================================= */
     #desktop-area { 
-      width: 100vw; height: calc(100vh - 50px); position: relative; padding: 10px; 
+      width: 100vw; height: calc(100vh - 50px); height: calc(100dvh - 50px); position: relative; padding: 10px; overflow: hidden; 
       display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 5px; 
     }
     
@@ -74,13 +74,13 @@
       overflow: hidden; z-index: 10;
       /* 🌟 彈性回饋啟動動畫 */
       transform: scale(0.9); opacity: 0; 
-      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.1), opacity 0.2s ease, width 0.2s, height 0.2s, top 0.2s, left 0.2s;
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.1), opacity 0.2s ease; max-width: calc(100vw - 8px); max-height: calc(100dvh - 58px);
     }
     .os-window.closing { transform: scale(0.9); opacity: 0; pointer-events: none; }
     .os-window.active { display: flex; transform: scale(1); opacity: 1; }
     .os-window.maximized { border-radius: 0; border: none; }
     
-    .os-title-bar { height: 36px; display: flex; align-items: center; justify-content: space-between; padding-left: 15px; flex-shrink: 0; cursor: grab; background: transparent; }
+    .os-title-bar { touch-action: none; height: 36px; display: flex; align-items: center; justify-content: space-between; padding-left: 15px; flex-shrink: 0; cursor: grab; background: transparent; }
     .os-title-bar:active { cursor: grabbing; }
     .os-window-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; pointer-events: none; }
     .os-window-title img { width: 16px; height: 16px; }
@@ -122,7 +122,7 @@
     /* 開始功能表 */
     #start-menu { 
       position: fixed; bottom: 65px; left: 50%; transform: translateX(-50%) translateY(30px); 
-      width: 600px; height: 640px; background: rgba(35, 35, 35, 0.95); border: 1px solid var(--window-border); 
+      width: min(600px, 96vw); height: min(640px, calc(100dvh - 80px)); overflow-y: auto; background: rgba(35, 35, 35, 0.95); border: 1px solid var(--window-border); 
       border-radius: var(--win-radius); box-shadow: 0 20px 60px rgba(0,0,0,0.6); 
       backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); z-index: 999999; 
       display: none; opacity: 0; transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.1), opacity 0.2s ease; 
@@ -257,11 +257,68 @@
     .term-input { flex:1; background:transparent; border:none; outline:none; color:#0f0; font-family:Consolas,monospace; font-size:14px; }
     .mat-play-btn { margin-top:8px; background:var(--primary); color:#fff; border:none; border-radius:6px; padding:6px 14px; cursor:pointer; font-size:13px; }
     #os-toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:rgba(20,20,20,.92); color:#fff; padding:10px 18px; border-radius:8px; font-size:14px; z-index:9999; display:none; box-shadow:0 4px 16px rgba(0,0,0,.5); max-width:90vw; text-align:center; }
-    @media (max-width:700px){ .os-window{ max-width:96vw !important; max-height:82vh !important; } .wallpaper-grid{ grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:700px){ .os-window{ max-width:calc(100vw - 8px) !important; max-height:calc(100dvh - 58px) !important; } .wallpaper-grid{ grid-template-columns:repeat(2,1fr); } .start-grid{ grid-template-columns:repeat(4,1fr); } #start-menu{ padding:20px; } .settings-sidebar{ width:110px; padding:8px; } .settings-content{ padding:16px; overflow-y:auto; } .taskbar-tray{ display:none; } }
+    .os-window.dragging{ transition:none !important; }
+    .os-window.snap-anim{ transition:transform .25s cubic-bezier(.175,.885,.32,1.1),opacity .2s ease,width .18s ease,height .18s ease,top .18s ease,left .18s ease; }
+    #snap-preview{ position:fixed; z-index:99998; display:none; border:2px dashed rgba(255,255,255,.85); background:rgba(0,120,212,.25); border-radius:10px; pointer-events:none; }
+    #desktop-widgets{ position:fixed; right:12px; top:12px; z-index:5; display:flex; flex-direction:column; gap:10px; width:230px; pointer-events:none; }
+    #desktop-widgets.hidden{ display:none; }
+    .widget-card{ pointer-events:auto; background:rgba(20,20,30,.55); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:12px 14px; color:#fff; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 8px 24px rgba(0,0,0,.35); }
+    .widget-clock-time{ font-size:34px; font-weight:800; line-height:1.1; }
+    .widget-clock-date{ font-size:13px; opacity:.85; }
+    .widget-title{ font-size:14px; font-weight:800; margin-bottom:6px; }
+    .widget-trophy{ font-size:12.5px; line-height:1.65; }
+    .widget-trophy a{ color:#ffd54a; font-weight:700; text-decoration:none; }
+    @media (max-width:700px){ #desktop-widgets{ width:178px; right:8px; top:8px; } .widget-clock-time{ font-size:26px; } .widget-trophy{ font-size:11.5px; } }
+    #boot-screen{ position:fixed; inset:0; z-index:99999999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:linear-gradient(160deg,#0b1026,#1b2a52 60%,#3a1c71); color:#fff; cursor:pointer; transition:opacity .35s ease; }
+    #boot-screen.hidden{ opacity:0; pointer-events:none; }
+    .boot-logo{ font-size:52px; }
+    .boot-name{ font-size:30px; font-weight:800; letter-spacing:1px; }
+    .boot-bar{ width:190px; height:6px; border-radius:3px; background:rgba(255,255,255,.2); overflow:hidden; }
+    .boot-bar-fill{ height:100%; width:0; border-radius:3px; background:linear-gradient(90deg,#00c6ff,#7b2ff7,#f107a3); animation:bootfill 1.6s ease forwards; }
+    @keyframes bootfill{ to{ width:100%; } }
+    .boot-hint{ font-size:12px; opacity:.7; }
+    body[data-theme="dark"]{ --taskbar-bg:rgba(0,0,0,.92); --window-bg:rgba(12,12,16,.96); --window-border:rgba(255,255,255,.08); --primary:#4cc2ff; }
+    body[data-theme="dark"] .os-content-area{ background:rgba(0,0,0,.75); }
+    body[data-theme="dark"] #start-menu{ background:rgba(10,10,14,.97); }
+    body[data-theme="rainbow"]{ --taskbar-bg:linear-gradient(90deg,rgba(255,0,80,.55),rgba(255,150,0,.55),rgba(0,190,110,.55),rgba(0,130,255,.55),rgba(150,0,255,.55)); --window-border:rgba(255,255,255,.45); --primary:#ff2fb3; --primary-hover:#d81b96; }
+    body[data-theme="rainbow"] .os-title-bar{ background:linear-gradient(90deg,rgba(255,0,80,.4),rgba(255,170,0,.4),rgba(0,200,120,.4),rgba(0,140,255,.4),rgba(150,0,255,.4)); }
+    body[data-theme="rainbow"] #start-menu{ background:linear-gradient(160deg,rgba(60,0,60,.95),rgba(0,40,80,.95)); border-color:rgba(255,255,255,.4); }
+    body[data-theme="rainbow"] .os-window{ box-shadow:0 15px 50px rgba(0,0,0,.7),0 0 0 2px rgba(255,47,179,.35),0 0 24px rgba(0,198,255,.35); }
+    .theme-btn{ margin:0 6px 8px 0; }
+    .theme-btn.active{ outline:2px solid #ffd54a; }
+    .setting-check{ display:flex; align-items:center; gap:8px; margin:10px 0; font-size:14px; cursor:pointer; }
+    .setting-check input{ width:18px; height:18px; }
   </style>
 </head>
 <body>
   <div id="os-toast"></div>
+  <div id="snap-preview"></div>
+  <div id="boot-screen" title="點擊跳過">
+    <div class="boot-logo">🐶</div>
+    <div class="boot-name">Dogfish OS</div>
+    <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+    <div class="boot-hint">開機中…點擊畫面可跳過</div>
+  </div>
+  <script>try{ if(localStorage.getItem('dogfish_boot')==='off') document.getElementById('boot-screen').style.display='none'; }catch(e){}</script>
+  <div id="desktop-widgets">
+    <div class="widget-card">
+      <div class="widget-clock-time" id="widget-clock-time">--:--</div>
+      <div class="widget-clock-date" id="widget-clock-date">載入中…</div>
+    </div>
+    <div class="widget-card">
+      <div class="widget-title">🏆 速通獎盃角</div>
+      <div class="widget-trophy">
+        🐍 Classic 25 Apples — 00:04.995<br>
+        🌉 Bridge 25 Apples — 00:53.549<br>
+        🚪 Gate 25 Apples — 00:48.060<br>
+        🚪 Gate 50 Apples — 02:32.550<br>
+        🌲 99 Nights 雙人 — 第21名 9m07s<br>
+        🌲 99 Nights 單人 — 第30名 39m38s<br>
+        <a href="https://www.speedrun.com/users/YT_dogfish" target="_blank" rel="noopener">Speedrun.com 個人頁 ↗</a>
+      </div>
+    </div>
+  </div>
 
   <div id="desktop-area">
     <div class="desktop-icon" onclick="selectIcon(this)" ondblclick="openWindow('blog')">
@@ -301,6 +358,12 @@
 
   <div id="context-menu">
     <div class="context-item" onclick="document.location.reload()">🔄 重新整理</div>
+    <div class="context-divider"></div>
+    <div class="context-item" onclick="cycleWallpaper()">🖼️ 換桌布（下一張）</div>
+    <div class="context-item" onclick="arrangeIcons()">🧹 整理圖示</div>
+    <div class="context-item" onclick="openWindow('matrix')">💻 開啟終端機</div>
+    <div class="context-item" onclick="toggleWidgets()" id="ctx-widgets">🧩 小工具：開</div>
+    <div class="context-item" onclick="cycleTheme()" id="ctx-theme">🎨 切換主題（目前：標準）</div>
     <div class="context-divider"></div>
     <div class="context-item" onclick="openWindow('settings')">⚙️ 個人化設定</div>
     <div class="context-item" onclick="openNotepad('new')">📝 新增文字文件</div>
@@ -485,6 +548,14 @@
             <div class="wallpaper-thumb-css" data-wall="forest" style="background:linear-gradient(160deg,#0b3d2e,#1e7a4f 60%,#a8e063);" onclick="setWallpaper(this,'forest')">🌲 森林</div>
             <div class="wallpaper-thumb-css" data-wall="night" style="background:radial-gradient(circle at 75% 20%,#f5f3ce 0 6%,transparent 7%),linear-gradient(180deg,#0b1026,#1b2a52 70%,#2d4a7a);" onclick="setWallpaper(this,'night')">🌙 星空夜</div>
           </div>
+          <h2 style="margin:26px 0 8px;">🎨 主題</h2>
+          <button class="dogfish-btn theme-btn" data-theme-btn="default" onclick="applyTheme('default')">標準</button>
+          <button class="dogfish-btn theme-btn" data-theme-btn="dark" onclick="applyTheme('dark')">🌙 深色模式</button>
+          <button class="dogfish-btn theme-btn" data-theme-btn="rainbow" onclick="applyTheme('rainbow')">🌈 彩虹主題</button>
+          <h2 style="margin:22px 0 4px;">✨ 特殊功能</h2>
+          <label class="setting-check"><input type="checkbox" id="chk-widgets" onchange="setWidgets(this.checked)"> 顯示桌面小工具（時鐘＋獎盃卡）</label>
+          <label class="setting-check"><input type="checkbox" id="chk-boot" onchange="setBootOption('boot',this.checked)"> 開機動畫</label>
+          <label class="setting-check"><input type="checkbox" id="chk-bootsound" onchange="setBootOption('sound',this.checked)"> 登入音效</label>
         </div>
         <div class="settings-panel" id="settings-network">
           <h2 style="margin-top:0;">🌐 網路</h2>
@@ -698,6 +769,7 @@
             win.classList.remove('closing');
             win.classList.add('active');
             bringToFront(win);
+            if(!win.dataset.state) fitWindow(win);
             
             // App 特定初始化
             if(pageId === 'matrix' && !window.matrixInterval) initMatrix();
@@ -759,28 +831,45 @@
         }
     }
 
+    function saveGeometry(win){
+        win.dataset.oldWidth = win.style.width; win.dataset.oldHeight = win.style.height;
+        win.dataset.oldTop = win.style.top; win.dataset.oldLeft = win.style.left;
+    }
+    function restoreGeometry(win){
+        win.style.width = win.dataset.oldWidth || '700px';
+        win.style.height = win.dataset.oldHeight || '500px';
+        win.style.top = win.dataset.oldTop || '50px';
+        win.style.left = win.dataset.oldLeft || '50px';
+        win.classList.remove('maximized'); win.dataset.maximized = 'false'; win.dataset.state = '';
+        fitWindow(win);
+    }
+    function animateSnap(win){ win.classList.add('snap-anim'); setTimeout(()=>win.classList.remove('snap-anim'), 220); }
     window.toggleMaximize = function(btn) {
         const win = btn.closest('.os-window');
-        if(win.dataset.maximized === 'true') {
-            win.style.width = win.dataset.oldWidth || '700px';
-            win.style.height = win.dataset.oldHeight || '500px';
-            win.style.top = win.dataset.oldTop || '50px';
-            win.style.left = win.dataset.oldLeft || '50px';
-            win.classList.remove('maximized');
-            win.dataset.maximized = 'false';
-        } else {
-            win.dataset.oldWidth = win.style.width;
-            win.dataset.oldHeight = win.style.height;
-            win.dataset.oldTop = win.style.top;
-            win.dataset.oldLeft = win.style.left;
-            
-            win.style.width = '100vw';
-            win.style.height = 'calc(100vh - 48px)';
-            win.style.top = '0';
-            win.style.left = '0';
-            win.classList.add('maximized');
-            win.dataset.maximized = 'true';
-        }
+        animateSnap(win);
+        if(win.dataset.state === 'max') { restoreGeometry(win); return; }
+        if(!win.dataset.state) saveGeometry(win);
+        win.style.width = '100vw'; win.style.height = 'calc(100dvh - 50px)';
+        win.style.top = '0'; win.style.left = '0';
+        win.classList.add('maximized'); win.dataset.maximized = 'true'; win.dataset.state = 'max';
+    }
+    function snapWindow(win, side){
+        animateSnap(win);
+        if(!win.dataset.state) saveGeometry(win);
+        win.classList.remove('maximized'); win.dataset.maximized = 'false';
+        win.style.width = '50vw'; win.style.height = 'calc(100dvh - 50px)'; win.style.top = '0';
+        win.style.left = side === 'left' ? '0' : '50vw';
+        win.dataset.state = 'snap-' + side;
+    }
+    function fitWindow(win){
+        const vw = window.innerWidth, vh = window.innerHeight;
+        let w = win.offsetWidth, h = win.offsetHeight;
+        if(w > vw - 8) { win.style.width = (vw - 8) + 'px'; w = vw - 8; }
+        if(h > vh - 58) { win.style.height = (vh - 58) + 'px'; h = vh - 58; }
+        let left = win.offsetLeft, top = win.offsetTop;
+        left = Math.max(4, Math.min(left, Math.max(4, vw - w - 4)));
+        top = Math.max(0, Math.min(top, Math.max(0, vh - 50 - Math.min(h, vh - 58))));
+        win.style.left = left + 'px'; win.style.top = top + 'px';
     }
 
     function bringToFront(elmnt) {
@@ -793,31 +882,75 @@
         }
     }
 
-    // 視窗拖曳系統
+    // 視窗拖曳系統（Pointer Events + setPointerCapture，快速拖動也緊跟抓取點）
     function makeDraggable(elmnt) {
-      let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
       const titleBar = elmnt.querySelector(".os-title-bar");
-      elmnt.addEventListener("mousedown", () => bringToFront(elmnt));
-      if (titleBar) titleBar.onmousedown = dragMouseDown;
-      function dragMouseDown(e) {
-          if (elmnt.dataset.maximized === 'true') return;
-          e.preventDefault(); pos3 = e.clientX; pos4 = e.clientY;
-          document.onmouseup = closeDragElement; document.onmousemove = elementDrag;
-      }
-      function elementDrag(e) {
-          e.preventDefault(); pos1 = pos3 - e.clientX; pos2 = pos4 - e.clientY; pos3 = e.clientX; pos4 = e.clientY;
-          let newTop = elmnt.offsetTop - pos2; let newLeft = elmnt.offsetLeft - pos1;
-          if (newTop < 0) newTop = 0;
-          elmnt.style.top = newTop + "px"; elmnt.style.left = newLeft + "px";
-      }
-      function closeDragElement() { document.onmouseup = null; document.onmousemove = null; }
+      elmnt.addEventListener("pointerdown", () => bringToFront(elmnt));
+      if (!titleBar) return;
+      titleBar.addEventListener("dblclick", (e) => {
+          if (e.target.closest('.os-window-controls')) return;
+          const btn = elmnt.querySelector('.os-btn-max'); if (btn) toggleMaximize(btn);
+      });
+      titleBar.addEventListener("pointerdown", (e) => {
+          if (e.target.closest('.os-window-controls')) return;
+          if (e.button !== undefined && e.button !== 0) return;
+          // 半屏狀態拖動：先還原原大小再拖
+          if (elmnt.dataset.state && elmnt.dataset.state.startsWith('snap')) {
+              const ratio = e.clientX / window.innerWidth;
+              restoreGeometry(elmnt);
+              elmnt.style.left = Math.max(4, e.clientX - elmnt.offsetWidth * ratio) + 'px';
+              elmnt.style.top = Math.max(0, e.clientY - 18) + 'px';
+          }
+          if (elmnt.dataset.state === 'max') return; // 最大化時雙擊還原
+          e.preventDefault();
+          const startX = e.clientX, startY = e.clientY;
+          const startLeft = elmnt.offsetLeft, startTop = elmnt.offsetTop;
+          const preview = document.getElementById('snap-preview');
+          let zone = null;
+          elmnt.classList.add('dragging');
+          try { titleBar.setPointerCapture(e.pointerId); } catch(err) {}
+          function onMove(ev) {
+              const w = elmnt.offsetWidth;
+              let left = startLeft + (ev.clientX - startX);
+              let top = startTop + (ev.clientY - startY);
+              left = Math.max(-(w - 100), Math.min(left, window.innerWidth - 100));
+              top = Math.max(0, Math.min(top, window.innerHeight - 90));
+              elmnt.style.left = left + 'px'; elmnt.style.top = top + 'px';
+              zone = ev.clientY <= 4 ? 'max' : (ev.clientX <= 4 ? 'left' : (ev.clientX >= window.innerWidth - 5 ? 'right' : null));
+              if (zone) {
+                  preview.style.display = 'block';
+                  preview.style.top = '4px'; preview.style.height = 'calc(100dvh - 58px)';
+                  if (zone === 'max') { preview.style.left = '4px'; preview.style.width = 'calc(100vw - 8px)'; }
+                  else if (zone === 'left') { preview.style.left = '4px'; preview.style.width = 'calc(50vw - 6px)'; }
+                  else { preview.style.left = 'calc(50vw + 2px)'; preview.style.width = 'calc(50vw - 6px)'; }
+              } else preview.style.display = 'none';
+          }
+          function onUp() {
+              titleBar.removeEventListener('pointermove', onMove);
+              titleBar.removeEventListener('pointerup', onUp);
+              titleBar.removeEventListener('pointercancel', onUp);
+              elmnt.classList.remove('dragging');
+              preview.style.display = 'none';
+              if (zone === 'max') { const b = elmnt.querySelector('.os-btn-max'); if (b) toggleMaximize(b); }
+              else if (zone) snapWindow(elmnt, zone);
+              zone = null;
+          }
+          titleBar.addEventListener('pointermove', onMove);
+          titleBar.addEventListener('pointerup', onUp);
+          titleBar.addEventListener('pointercancel', onUp);
+      });
     }
-    
-    document.querySelectorAll('.os-window').forEach((win, index) => { 
-        makeDraggable(win); 
-        win.style.top = (40 + index * 30) + 'px'; 
-        win.style.left = (60 + index * 30) + 'px'; 
-        win.dataset.maximized = 'false'; 
+
+    document.querySelectorAll('.os-window').forEach((win, index) => {
+        makeDraggable(win);
+        const declaredW = parseInt(win.style.width) || 700;
+        const w = Math.min(declaredW, window.innerWidth - 8);
+        win.style.top = Math.min(40 + index * 30, Math.max(0, window.innerHeight - 220)) + 'px';
+        win.style.left = Math.max(4, Math.min(60 + index * 30, window.innerWidth - w - 4)) + 'px';
+        win.dataset.maximized = 'false'; win.dataset.state = '';
+    });
+    window.addEventListener('resize', () => {
+        document.querySelectorAll('.os-window.active').forEach(win => { if (!win.dataset.state) fitWindow(win); });
     });
 
     // 桌面與選單互動
@@ -840,7 +973,8 @@
     document.getElementById('desktop-area').addEventListener('contextmenu', (e) => {
         e.preventDefault();
         const ctxMenu = document.getElementById('context-menu');
-        ctxMenu.style.left = e.clientX + 'px'; ctxMenu.style.top = e.clientY + 'px';
+        ctxMenu.style.left = Math.min(e.clientX, window.innerWidth - 250) + 'px';
+        ctxMenu.style.top = Math.min(e.clientY, window.innerHeight - 340) + 'px';
         ctxMenu.classList.add('active');
         document.getElementById('start-menu').classList.remove('active');
     });
@@ -849,6 +983,12 @@
         const now = new Date();
         document.getElementById('os-time').innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
         document.getElementById('os-date').innerText = now.toLocaleDateString();
+        const wt = document.getElementById('widget-clock-time');
+        if(wt) {
+            wt.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('widget-clock-date').innerText =
+              now.toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' });
+        }
         const appClockTime = document.getElementById('app-clock-time');
         if(appClockTime) {
             appClockTime.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -896,10 +1036,99 @@
         el.textContent = navigator.onLine ? '✅ 目前裝置已連上網路（瀏覽器回報 online）' : '⚠️ 目前裝置似乎離線（瀏覽器回報 offline）';
     }
     window.resetOsData = function(){
-        ['dogfish_wallpaper','dogfish_notepad','dogfish_notepad_new'].forEach(k=>localStorage.removeItem(k));
-        applyWallpaper('bloom');
+        ['dogfish_wallpaper','dogfish_notepad','dogfish_notepad_new','dogfish_theme','dogfish_widgets','dogfish_boot','dogfish_bootsound'].forEach(k=>localStorage.removeItem(k));
+        applyWallpaper('bloom'); applyTheme('default'); setWidgets(true); syncFeatureChecks();
         osToast('🧹 已清除 Dogfish OS 本機資料，桌布回復預設');
     }
+
+    // ---------------------------------------------------------
+    // 特殊功能：右鍵選單 / 小工具 / 主題 / 開機動畫
+    // ---------------------------------------------------------
+    function hideContext(){ document.getElementById('context-menu').classList.remove('active'); }
+    window.cycleWallpaper = function(){
+        const order = Object.keys(WALLPAPERS);
+        const cur = localStorage.getItem('dogfish_wallpaper') || 'bloom';
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        applyWallpaper(next); localStorage.setItem('dogfish_wallpaper', next);
+        hideContext(); osToast('🖼️ 桌布已切換');
+    };
+    window.arrangeIcons = function(){
+        const area = document.getElementById('desktop-area');
+        [...area.querySelectorAll('.desktop-icon')].forEach(icon => { icon.classList.remove('selected'); area.appendChild(icon); });
+        hideContext(); osToast('🧹 圖示已整理');
+    };
+    window.setWidgets = function(on){
+        document.getElementById('desktop-widgets').classList.toggle('hidden', !on);
+        localStorage.setItem('dogfish_widgets', on ? 'on' : 'off');
+        const chk = document.getElementById('chk-widgets'); if (chk) chk.checked = on;
+        const ctx = document.getElementById('ctx-widgets'); if (ctx) ctx.textContent = '🧩 小工具：' + (on ? '開' : '關');
+    };
+    window.toggleWidgets = function(){
+        setWidgets(localStorage.getItem('dogfish_widgets') === 'off');
+        hideContext();
+    };
+    const THEME_NAMES = { default:'標準', dark:'深色模式', rainbow:'彩虹主題' };
+    window.applyTheme = function(name){
+        if (!THEME_NAMES[name]) name = 'default';
+        document.body.dataset.theme = name;
+        localStorage.setItem('dogfish_theme', name);
+        document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('active', b.dataset.themeBtn === name));
+        const ctx = document.getElementById('ctx-theme');
+        if (ctx) ctx.textContent = '🎨 切換主題（目前：' + THEME_NAMES[name] + '）';
+    };
+    window.cycleTheme = function(){
+        const order = ['default','dark','rainbow'];
+        const cur = localStorage.getItem('dogfish_theme') || 'default';
+        applyTheme(order[(order.indexOf(cur) + 1) % order.length]);
+        hideContext(); osToast('🎨 主題：' + THEME_NAMES[document.body.dataset.theme]);
+    };
+    window.setBootOption = function(kind, on){
+        localStorage.setItem(kind === 'boot' ? 'dogfish_boot' : 'dogfish_bootsound', on ? 'on' : 'off');
+        const chk = document.getElementById(kind === 'boot' ? 'chk-boot' : 'chk-bootsound'); if (chk) chk.checked = on;
+        osToast(on ? '✅ 已開啟，下次開 OS 生效' : '🔕 已關閉，下次開 OS 生效');
+    };
+    function syncFeatureChecks(){
+        const set = (id, on) => { const el = document.getElementById(id); if (el) el.checked = on; };
+        set('chk-widgets', localStorage.getItem('dogfish_widgets') !== 'off');
+        set('chk-boot', localStorage.getItem('dogfish_boot') !== 'off');
+        set('chk-bootsound', localStorage.getItem('dogfish_bootsound') !== 'off');
+    }
+    applyTheme(localStorage.getItem('dogfish_theme') || 'default');
+    setWidgets(localStorage.getItem('dogfish_widgets') !== 'off');
+    syncFeatureChecks();
+    // 開機動畫＋登入音效（自動播放被擋時靜默略過）
+    (function bootSequence(){
+        const boot = document.getElementById('boot-screen');
+        if (!boot || localStorage.getItem('dogfish_boot') === 'off') { if (boot) boot.style.display = 'none'; return; }
+        let done = false;
+        function finish(){
+            if (done) return; done = true;
+            boot.classList.add('hidden');
+            setTimeout(() => boot.style.display = 'none', 400);
+        }
+        boot.addEventListener('click', finish);
+        setTimeout(finish, 1900);
+        if (localStorage.getItem('dogfish_bootsound') !== 'off') {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) {
+                    const ctx = new AC();
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator(), gain = ctx.createGain();
+                        osc.type = 'sine'; osc.frequency.value = freq;
+                        const t = ctx.currentTime + 0.15 + i * 0.16;
+                        gain.gain.setValueAtTime(0, t);
+                        gain.gain.linearRampToValueAtTime(0.12, t + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+                        osc.connect(gain).connect(ctx.destination);
+                        osc.start(t); osc.stop(t + 0.6);
+                    });
+                    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                }
+            } catch(e) { /* 靜默略過 */ }
+        }
+    })();
 
 
     // ---------------------------------------------------------
