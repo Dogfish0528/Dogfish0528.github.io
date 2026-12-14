@@ -8,11 +8,22 @@ Dogfish 的個人網頁實驗室：把瀏覽器變成虛擬桌面、遊戲大廳
 
 | 作品 | 說明 | 需要的設備／權限 |
 | --- | --- | --- |
-| [Dogfish OS](https://dogfish0528.github.io/os.html) | 仿桌面作業系統介面，含記事本、小畫家、計算機、踩地雷、天氣與背景切換 | 電腦或平板體驗最佳 |
+| [Dogfish OS](https://dogfish0528.github.io/os.html) | 仿桌面作業系統介面，含記事本、小畫家、計算機、踩地雷、終端機指令、素材庫圖片預覽與音樂播放、相機拍照下載、真實天氣（Open-Meteo，可切換城市）與內建漸層桌布切換 | 電腦或平板體驗最佳；相機需要權限 |
 | [Dogfish Arcade](https://dogfish0528.github.io/games.html) | 遊戲大廳，9 款單機小遊戲，含貪吃蛇、2048、宇宙戰機、井字對戰等 | 手機或電腦皆可，支援觸控 |
 | [Dogfish Lab](https://dogfish0528.github.io/lab.html) | 跨裝置感測器實驗室：手機當方向盤、滑鼠、搖桿、光劍與吹氣感應 | 手機＋電腦；可能需要動作感測器或麥克風權限 |
 | [Dogfish AudioCast](https://dogfish0528.github.io/audio.html) | 遠端音訊廣播，一端當麥克風發送、另一端當喇叭播放 | 兩台設備；發送端需要麥克風權限 |
 | [Dogfish Adventure](https://dogfish0528.github.io/adventure.html) | 跨屏 RPG 迷宮，手機當搖桿控制器 | 手機＋電腦；可能需要動作感測器權限 |
+
+## 🏆 速通獎盃角
+
+經 Speedrun.com 驗證通過的成績（個人頁：[YT_dogfish](https://www.speedrun.com/users/YT_dogfish)）：
+
+- Google Snake Classic Mode 25 Apples（Bomb・Normal・Small）：00:04.995
+- Google Snake Bridge Mode 25 Apples（1 Apple・Fast・Large）：00:53.549
+- Google Snake Gate Mode 25 Apples（Tally・Normal・Large）：00:48.060
+- Google Snake Gate Mode 50 Apples（Tally・Normal・Large）：02:32.550
+- 99 Nights in the Forest All Children（雙人，與 YT_weiwei_104）：第 21 名，9m 07s 467ms
+- 99 Nights in the Forest Max Multiplier（單人）：第 30 名，39m 38s 683ms
 
 ## 技術方式
 
@@ -60,7 +71,7 @@ python -m http.server 8000
 ## 已知限制
 
 - 這是個人實驗專案，功能與介面可能隨時調整
-- 外部圖示與背景圖片來自第三方服務，離線或來源失效時可能無法顯示
+- 部分外部圖示來自第三方服務，離線或來源失效時可能無法顯示（Dogfish OS 桌布已改為內建漸層，不依賴外部背景圖片）
 
 ## 授權
 
