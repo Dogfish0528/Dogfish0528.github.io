@@ -19,6 +19,8 @@ Dogfish 的個人網頁實驗室：把瀏覽器變成虛擬桌面、遊戲大廳
 經 Speedrun.com 驗證通過的成績（個人頁：[YT_dogfish](https://www.speedrun.com/users/YT_dogfish)）：
 
 - Super Mario Maker 2 A Downhill Battle（Clear）：0:17，並列世界紀錄
+- Super Mario Maker 2 ON/OFF Switch Research Expedition（Clear）：0:43，第 25 名
+- Super Mario Maker 2 Hello, 3D World!（Clear）：0:20，第 19 名
 - Google Snake Classic Mode 25 Apples（Bomb・Normal・Small）：00:04.995
 - Google Snake Bridge Mode 25 Apples（1 Apple・Fast・Large）：00:53.549
 - Google Snake Gate Mode 25 Apples（Tally・Normal・Large）：00:48.060
