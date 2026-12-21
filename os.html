@@ -261,13 +261,13 @@
     .os-window.dragging{ transition:none !important; }
     .os-window.snap-anim{ transition:transform .25s cubic-bezier(.175,.885,.32,1.1),opacity .2s ease,width .18s ease,height .18s ease,top .18s ease,left .18s ease; }
     #snap-preview{ position:fixed; z-index:99998; display:none; border:2px dashed rgba(255,255,255,.85); background:rgba(0,120,212,.25); border-radius:10px; pointer-events:none; }
-    #desktop-widgets{ position:fixed; right:12px; top:12px; z-index:5; display:flex; flex-direction:column; gap:10px; width:230px; pointer-events:none; }
+    #desktop-widgets{ position:fixed; right:12px; top:12px; z-index:5; display:flex; flex-direction:column; gap:10px; width:252px; pointer-events:none; }
     #desktop-widgets.hidden{ display:none; }
     .widget-card{ pointer-events:auto; background:rgba(20,20,30,.55); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:12px 14px; color:#fff; backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 8px 24px rgba(0,0,0,.35); }
     .widget-clock-time{ font-size:34px; font-weight:800; line-height:1.1; }
     .widget-clock-date{ font-size:13px; opacity:.85; }
     .widget-title{ font-size:14px; font-weight:800; margin-bottom:6px; }
-    .widget-trophy{ font-size:12.5px; line-height:1.65; }
+    .widget-trophy{ font-size:11.5px; line-height:1.55; }
     .widget-trophy a{ color:#ffd54a; font-weight:700; text-decoration:none; }
     @media (max-width:700px){ #desktop-widgets{ width:178px; right:8px; top:8px; } .widget-clock-time{ font-size:26px; } .widget-trophy{ font-size:11.5px; } }
     #boot-screen{ position:fixed; inset:0; z-index:99999999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:linear-gradient(160deg,#0b1026,#1b2a52 60%,#3a1c71); color:#fff; cursor:pointer; transition:opacity .35s ease; }
@@ -309,10 +309,16 @@
     <div class="widget-card">
       <div class="widget-title">🏆 速通獎盃角</div>
       <div class="widget-trophy">
-        🐍 Classic 25 Apples — 00:04.995<br>
-        🌉 Bridge 25 Apples — 00:53.549<br>
-        🚪 Gate 25 Apples — 00:48.060<br>
-        🚪 Gate 50 Apples — 02:32.550<br>
+        🍄 SMM2 第1關 A Downhill Battle — 0:17 並列WR<br>
+        🍄 SMM2 第2關 — 0:43 第25名<br>
+        🍄 SMM2 第3關 — 0:20 第19名<br>
+        🍄 SMM2 第4關 — 1:05 第13名<br>
+        🍄 SMM2 第5關 — 0:46 第22名<br>
+        🍄 SMM2 第6關 — 1:11 第14名<br>
+        🐍 Classic 25 Apples — 00:04.995 第18名<br>
+        🌉 Bridge 25 Apples — 00:53.549 第2名<br>
+        🚪 Gate 25 Apples — 00:48.060 WR<br>
+        🚪 Gate 50 Apples — 02:32.550 WR<br>
         🌲 99 Nights 雙人 — 第21名 9m07s<br>
         🌲 99 Nights 單人 — 第30名 39m38s<br>
         <a href="https://www.speedrun.com/users/YT_dogfish" target="_blank" rel="noopener">Speedrun.com 個人頁 ↗</a>
@@ -981,18 +987,18 @@
 
     function updateClock() {
         const now = new Date();
-        document.getElementById('os-time').innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-        document.getElementById('os-date').innerText = now.toLocaleDateString();
+        document.getElementById('os-time').innerText = now.toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
+        document.getElementById('os-date').innerText = now.toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
         const wt = document.getElementById('widget-clock-time');
         if(wt) {
-            wt.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+            wt.innerText = now.toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
             document.getElementById('widget-clock-date').innerText =
-              now.toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' });
+              now.toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei', month: 'long', day: 'numeric', weekday: 'long' });
         }
         const appClockTime = document.getElementById('app-clock-time');
         if(appClockTime) {
-            appClockTime.innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-            document.getElementById('app-clock-date').innerText = now.toLocaleDateString();
+            appClockTime.innerText = now.toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+            document.getElementById('app-clock-date').innerText = now.toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' });
         }
     }
     setInterval(updateClock, 1000); updateClock();
@@ -1321,8 +1327,8 @@
         else if(cmd==='help') termPrint('可用指令：help、echo <文字>、cls、date、time、ver、whoami、matrix on/off、open <app>（blog/materials/browser/notepad/paint/calc/camera/weather/clock/minesweeper/settings）');
         else if(cmd==='echo') termPrint(arg);
         else if(cmd==='cls'){ document.getElementById('term-output').textContent=''; }
-        else if(cmd==='date') termPrint(new Date().toLocaleDateString('zh-TW'));
-        else if(cmd==='time') termPrint(new Date().toLocaleTimeString('zh-TW'));
+        else if(cmd==='date') termPrint(new Date().toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' }));
+        else if(cmd==='time') termPrint(new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false }));
         else if(cmd==='ver') termPrint('Dogfish OS 11 Pro 版本 26H2 (OS 組建 22631.3737)');
         else if(cmd==='whoami') termPrint('dogfish\\admin');
         else if(cmd==='matrix'){
