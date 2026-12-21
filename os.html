@@ -270,6 +270,31 @@
     .widget-trophy{ font-size:11.5px; line-height:1.55; }
     .widget-trophy a{ color:#ffd54a; font-weight:700; text-decoration:none; }
     @media (max-width:700px){ #desktop-widgets{ width:178px; right:8px; top:8px; } .widget-clock-time{ font-size:26px; } .widget-trophy{ font-size:11.5px; } }
+    /* 📺 電視模式卡片（遠距離大字＋遙控器焦點） */
+    #tv-card{ position:fixed; left:50%; transform:translateX(-50%); bottom:64px; z-index:6; width:min(880px,calc(100vw - 340px)); min-width:520px; pointer-events:auto; background:rgba(15,15,35,.68); border:2px solid rgba(255,255,255,.28); border-radius:22px; padding:18px 24px; color:#fff; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:0 14px 44px rgba(0,0,0,.45); }
+    #tv-card .tv-top{ display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
+    #tv-clock{ font-size:76px; font-weight:900; line-height:1; letter-spacing:1px; }
+    #tv-date{ font-size:24px; font-weight:700; opacity:.92; margin-top:6px; }
+    #tv-weather{ font-size:25px; font-weight:700; line-height:1.45; }
+    #tv-weather small{ display:block; font-size:18px; font-weight:600; opacity:.85; }
+    #tv-progress{ margin-top:14px; font-size:22px; font-weight:800; }
+    .tv-bar{ height:16px; border-radius:999px; background:rgba(255,255,255,.22); overflow:hidden; margin-top:8px; }
+    .tv-bar-fill{ height:100%; width:5%; border-radius:999px; background:linear-gradient(90deg,#00c6ff,#7b2ff7,#f107a3); }
+    .tv-actions{ display:flex; gap:14px; margin-top:16px; flex-wrap:wrap; }
+    .tv-btn{ font-size:22px; font-weight:800; padding:12px 22px; border-radius:14px; border:2px solid rgba(255,255,255,.35); background:rgba(255,255,255,.14); color:#fff; cursor:pointer; }
+    .tv-btn:hover{ background:rgba(255,255,255,.26); }
+    .tv-focus:focus, .desktop-icon.tv-focus:focus{ outline:5px solid #ffd54a; outline-offset:3px; background:rgba(255,213,74,.28) !important; }
+    .tv-hint{ margin-top:10px; font-size:16px; opacity:.8; }
+    body.tv-mode .desktop-icon img{ width:72px; height:72px; }
+    body.tv-mode .desktop-icon span{ font-size:19px; font-weight:700; }
+    body.tv-mode #desktop-widgets{ width:330px; }
+    body.tv-mode .widget-clock-time{ font-size:48px; }
+    body.tv-mode .widget-clock-date{ font-size:19px; }
+    body.tv-mode .widget-title{ font-size:20px; }
+    body.tv-mode .widget-trophy{ font-size:16px; line-height:1.6; }
+    @media (max-width:1100px){ #tv-card{ width:calc(100vw - 24px); min-width:0; bottom:58px; padding:14px 18px; } #tv-clock{ font-size:54px; } #tv-date{ font-size:19px; } #tv-weather{ font-size:20px; } .tv-btn{ font-size:18px; padding:10px 16px; } }
+    @media (max-width:700px){ #tv-card{ display:none; } body.tv-mode #tv-card{ display:block; } }
+
     #boot-screen{ position:fixed; inset:0; z-index:99999999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:linear-gradient(160deg,#0b1026,#1b2a52 60%,#3a1c71); color:#fff; cursor:pointer; transition:opacity .35s ease; }
     #boot-screen.hidden{ opacity:0; pointer-events:none; }
     .boot-logo{ font-size:52px; }
@@ -324,6 +349,22 @@
         <a href="https://www.speedrun.com/users/YT_dogfish" target="_blank" rel="noopener">Speedrun.com 個人頁 ↗</a>
       </div>
     </div>
+  </div>
+
+
+  <div id="tv-card" aria-label="電視模式卡片">
+    <div class="tv-top">
+      <div><div id="tv-clock">--:--</div><div id="tv-date">載入中…</div></div>
+      <div id="tv-weather">🌤️ 新營天氣載入中…<small>資料來源 Open-Meteo</small></div>
+    </div>
+    <div id="tv-progress">🍄 SMM2 速通進度 6 / 120 關（5%）<div class="tv-bar"><div class="tv-bar-fill"></div></div></div>
+    <div class="tv-actions">
+      <button class="tv-btn tv-focus" data-tv-open="weather">🌤️ 天氣</button>
+      <button class="tv-btn tv-focus" data-tv-open="clock">🕐 時鐘</button>
+      <button class="tv-btn tv-focus" data-tv-open="minesweeper">💣 踩地雷</button>
+      <button class="tv-btn tv-focus" id="tv-mode-btn">📺 電視模式：關</button>
+    </div>
+    <div class="tv-hint">遙控器：方向鍵移動焦點（黃框），Enter／確定開啟</div>
   </div>
 
   <div id="desktop-area">
@@ -995,6 +1036,12 @@
             document.getElementById('widget-clock-date').innerText =
               now.toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei', month: 'long', day: 'numeric', weekday: 'long' });
         }
+        const tvClock = document.getElementById('tv-clock');
+        if(tvClock) {
+            tvClock.innerText = now.toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('tv-date').innerText =
+              now.toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+        }
         const appClockTime = document.getElementById('app-clock-time');
         if(appClockTime) {
             appClockTime.innerText = now.toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
@@ -1277,12 +1324,12 @@
     const canvas = document.getElementById('dogfishCanvas');
     const ctx = canvas.getContext('2d');
     let isDrawing = false;
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if(ctx){ ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
 
     function startDraw(e) { isDrawing = true; draw(e); }
-    function endDraw() { isDrawing = false; ctx.beginPath(); }
+    function endDraw() { isDrawing = false; if(ctx) ctx.beginPath(); }
     function draw(e) {
-        if (!isDrawing) return;
+        if (!isDrawing || !ctx) return;
         const rect = canvas.getBoundingClientRect();
         let x = e.clientX - rect.left, y = e.clientY - rect.top;
         ctx.lineWidth = document.getElementById('paint-size').value;
@@ -1292,7 +1339,7 @@
     }
     canvas.addEventListener('mousedown', startDraw); canvas.addEventListener('mouseup', endDraw);
     canvas.addEventListener('mousemove', draw); canvas.addEventListener('mouseleave', endDraw);
-    window.clearCanvas = function() { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    window.clearCanvas = function() { if(!ctx) return; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
 
     // ---------------------------------------------------------
     // 6. Apps: 終端機 (Matrix)
@@ -1592,6 +1639,66 @@
             body.innerHTML='⚠️ 無法取得天氣資料（可能是網路問題）。這裡不會顯示假資料，請稍後按「更新」再試。';
         }finally{ weatherLoading=false; }
     };
+
+    // 📺 電視模式：新營天氣＋遙控器方向鍵焦點
+    async function loadTvWeather(){
+        const el=document.getElementById('tv-weather'); if(!el) return;
+        try{
+            const url='https://api.open-meteo.com/v1/forecast?latitude=23.310&longitude=120.311&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1';
+            const res=await fetch(url); if(!res.ok) throw new Error('HTTP '+res.status);
+            const d=await res.json(); const cur=d.current;
+            const [icon,desc]=WEATHER_CODES[cur.weather_code]||['🌡️','天氣代碼 '+cur.weather_code];
+            el.innerHTML=`${icon} 新營 ${Math.round(cur.temperature_2m)}°C ${desc}<small>今天 ${Math.round(d.daily.temperature_2m_min[0])}–${Math.round(d.daily.temperature_2m_max[0])}°C・降雨機率 ${d.daily.precipitation_probability_max[0]}%</small>`;
+        }catch(e){ el.innerHTML='🌤️ 新營天氣暫時載入失敗<small>網路恢復後會自動再試</small>'; }
+    }
+    loadTvWeather(); setInterval(loadTvWeather, 30*60*1000);
+    document.querySelectorAll('[data-tv-open]').forEach(btn=>btn.addEventListener('click',()=>openWindow(btn.dataset.tvOpen)));
+    const tvModeBtn=document.getElementById('tv-mode-btn');
+    if(tvModeBtn) tvModeBtn.addEventListener('click',()=>{
+        const on=document.body.classList.toggle('tv-mode');
+        tvModeBtn.textContent='📺 電視模式：'+(on?'開':'關');
+        if(window.osToast) osToast(on?'📺 電視模式開啟：字體放大':'📺 電視模式關閉');
+    });
+    // 桌面圖示也可被遙控器聚焦，Enter 開啟（等同雙擊）
+    document.querySelectorAll('.desktop-icon').forEach(icon=>{
+        icon.classList.add('tv-focus'); icon.tabIndex=0;
+        const m=(icon.getAttribute('ondblclick')||'').match(/openWindow\('([^']+)'\)/);
+        if(m) icon.dataset.tvOpen=m[1];
+    });
+    document.addEventListener('keydown',e=>{
+        const tag=(e.target&&e.target.tagName)||'';
+        if(['INPUT','TEXTAREA','SELECT'].includes(tag) || (e.target&&e.target.isContentEditable)) return;
+        const keys=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'];
+        if(!keys.includes(e.key)) return;
+        const items=[...document.querySelectorAll('.tv-focus')].filter(el=>el.offsetParent!==null);
+        if(!items.length) return;
+        const cur=document.activeElement;
+        if(e.key==='Enter'){
+            if(cur && cur.classList.contains('tv-focus')){
+                e.preventDefault();
+                if(cur.dataset.tvOpen && cur.classList.contains('desktop-icon')) openWindow(cur.dataset.tvOpen);
+                else cur.click();
+            }
+            return;
+        }
+        e.preventDefault();
+        if(!items.includes(cur)){ items[0].focus(); return; }
+        const r=cur.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+        let best=null,bestScore=Infinity;
+        for(const el of items){
+            if(el===cur) continue;
+            const q=el.getBoundingClientRect(), dx=(q.left+q.width/2)-cx, dy=(q.top+q.height/2)-cy;
+            let primary,secondary;
+            if(e.key==='ArrowRight'){ primary=dx; secondary=Math.abs(dy); }
+            else if(e.key==='ArrowLeft'){ primary=-dx; secondary=Math.abs(dy); }
+            else if(e.key==='ArrowDown'){ primary=dy; secondary=Math.abs(dx); }
+            else { primary=-dy; secondary=Math.abs(dx); }
+            if(primary<=4) continue;
+            const score=primary+secondary*2.2;
+            if(score<bestScore){ bestScore=score; best=el; }
+        }
+        if(best) best.focus();
+    });
 
     // 開機自動顯示桌面與大廳
     window.onload = () => {
