@@ -247,31 +247,31 @@
     // 🌟 遊戲庫與動態 HTML 生成器 🌟
     // ==========================================
     const gamesData = [
-        { id: 'catch', title: 'PIXEL CATCH', desc: '接住綠球，避開紅炸彈。<br>【按鍵】A / D 左右移動', type: 'canvas', cfg: [
+        { id: 'catch', title: 'PIXEL CATCH', desc: '接住綠球，避開紅炸彈。<br>【遙控器】◀ ▶ 移動', type: 'canvas', cfg: [
             {id:'speed', lbl:'物品下落速度', min:2, max:20, val:5}, {id:'pspeed', lbl:'接板移動速度', min:5, max:40, val:18}, {id:'width', lbl:'接板寬度 (px)', min:30, max:200, val:80}, {id:'bomb', lbl:'炸彈出現機率 (%)', min:0, max:80, val:15}, {id:'range', lbl:'物品掉落範圍 (px)', min:50, max:380, val:200}
         ]},
-        { id: 'neon', title: 'NEON DODGE 3D', desc: '閃避迎面而來的紅色 3D 方塊。<br>【按鍵】A / D 左右移動', type: 'canvas', cfg: [
+        { id: 'neon', title: 'NEON DODGE 3D', desc: '閃避迎面而來的紅色 3D 方塊。<br>【遙控器】◀ ▶ 移動', type: 'canvas', cfg: [
             {id:'speed', lbl:'方塊逼近速度', min:2, max:30, val:6}, {id:'pspeed', lbl:'飛船移動速度', min:2, max:30, val:8}, {id:'spawn', lbl:'方塊生成機率 (%)', min:1, max:50, val:6}, {id:'size', lbl:'方塊基礎大小 (px)', min:10, max:100, val:25}
         ]},
-        { id: 'snake', title: 'CLASSIC SNAKE', desc: '吃蘋果變長，撞牆即死。<br>【按鍵】W A S D 上下左右', type: 'canvas', cfg: [
+        { id: 'snake', title: 'CLASSIC SNAKE', desc: '吃蘋果變長，撞牆即死。<br>【遙控器】方向鍵移動', type: 'canvas', cfg: [
             {id:'speed', lbl:'移動延遲 (毫秒, 越小越快)', min:30, max:300, val:100}
         ]},
-        { id: 'mine', title: 'MINESWEEPER', desc: '經典踩地雷。<br>【按鍵】WASD 移動，空白鍵挖開，F鍵插旗', type: 'board', cfg: [
+        { id: 'mine', title: 'MINESWEEPER', desc: '經典踩地雷。<br>【遙控器】方向鍵移動，OK挖開', type: 'board', cfg: [
             {id:'w', lbl:'棋盤寬度', min:5, max:25, val:10}, {id:'h', lbl:'棋盤高度', min:5, max:25, val:10}, {id:'c', lbl:'地雷總數量', min:5, max:100, val:15}
         ]},
-        { id: 'breakout', title: 'BRICK BREAKER', desc: '經典打磚塊。<br>【按鍵】A / D 左右移動，空白鍵發球', type: 'canvas', cfg: [
+        { id: 'breakout', title: 'BRICK BREAKER', desc: '經典打磚塊。<br>【遙控器】◀ ▶ 移動，空白鍵發球', type: 'canvas', cfg: [
             {id:'speed', lbl:'彈力球速度', min:2, max:20, val:5}, {id:'pspeed', lbl:'托板移動速度', min:5, max:30, val:12}, {id:'width', lbl:'托板寬度 (px)', min:30, max:200, val:80}
         ]},
-        { id: 'flappy', title: 'FLAPPY BIRD', desc: '穿梭水管。<br>【按鍵】空白鍵 或 W鍵跳躍', type: 'canvas', cfg: [
+        { id: 'flappy', title: 'FLAPPY BIRD', desc: '穿梭水管。<br>【遙控器】OK跳躍', type: 'canvas', cfg: [
             {id:'g', lbl:'重力向下引力', min:10, max:100, val:30}, {id:'j', lbl:'跳躍上升力', min:2, max:15, val:6}, {id:'gap', lbl:'水管通道間距', min:50, max:300, val:130}, {id:'s', lbl:'水管移動速度', min:1, max:15, val:3}
         ]},
-        { id: 'shooter', title: 'SPACE SHOOTER', desc: '射擊敵機。<br>【按鍵】A / D 左右移動，空白鍵射擊', type: 'canvas', cfg: [
+        { id: 'shooter', title: 'SPACE SHOOTER', desc: '射擊敵機。<br>【遙控器】◀ ▶ 移動，空白鍵射擊', type: 'canvas', cfg: [
             {id:'es', lbl:'敵機下落速度', min:1, max:15, val:3}, {id:'er', lbl:'敵機生成機率', min:1, max:20, val:3}, {id:'ps', lbl:'玩家移動速度', min:2, max:20, val:6}, {id:'bs', lbl:'子彈飛行速度', min:5, max:30, val:10}
         ]},
-        { id: 'g2048', title: '2048 PUZZLE', desc: '滑動合併數字。<br>【按鍵】WASD 或 方向鍵滑動', type: 'html', cfg: [
+        { id: 'g2048', title: '2048 PUZZLE', desc: '滑動合併數字。<br>【遙控器】方向鍵滑動', type: 'html', cfg: [
             {id:'size', lbl:'網格大小 (N x N)', min:3, max:8, val:4}
         ]},
-        { id: 'tictactoe', title: 'TIC-TAC-TOE', desc: '單機輪流下棋，支援 2 到 4 人。<br>【按鍵】WASD 移動游標，空白鍵下棋', type: 'board', cfg: [
+        { id: 'tictactoe', title: 'TIC-TAC-TOE', desc: '單機輪流下棋，支援 2 到 4 人。<br>【遙控器】方向鍵移動，OK下棋', type: 'board', cfg: [
             {id:'p', lbl:'遊玩人數 (2-4)', min:2, max:4, val:2}, {id:'size', lbl:'棋盤大小 (3-8)', min:3, max:8, val:3}, {id:'win', lbl:'連線勝利條件', min:3, max:5, val:3}
         ]}
     ];
@@ -1026,6 +1026,102 @@
             document.getElementById('name-modal').style.display='flex';
         }
     });
+  </script>
+
+  <!-- 📺 電視遙控器支援 -->
+  <div id="tv-hint">📺 遙控器：方向鍵移動／選單　OK 確定／動作　返回鍵回設定</div>
+  <style>
+    #tv-hint{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:99998;background:rgba(0,0,0,.82);color:#ffe082;border:2px solid #ffb300;border-radius:999px;padding:8px 18px;font-weight:900;font-size:15px;pointer-events:none;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+    .tv-focus{outline:5px solid #ffb300!important;outline-offset:3px;box-shadow:0 0 0 8px rgba(255,179,0,.35),0 0 28px #ffb300!important;transform:scale(1.04);position:relative;z-index:5}
+    @media (min-width:1200px){
+      .navbar{height:76px}.logo{font-size:1.7em}.btn-home{font-size:1.15em;padding:10px 22px}
+      .sidebar{width:360px}.menu-item{font-size:1.25em;padding:16px 26px}.menu-section{font-size:1em}
+      .game-panel{max-width:1050px}.game-title{font-size:2.6em}.game-desc{font-size:1.15em}
+      .game-canvas{max-width:min(620px,72vh)}.ttt-board,.mine-grid,.g2048-grid{max-width:min(620px,72vh)}
+      .btn{font-size:1.3em;padding:16px 26px}.game-score-board{font-size:1.25em;max-width:760px}
+      .touch-controls{opacity:.25}.setup-screen{padding:42px}
+      #tv-hint{font-size:20px;padding:12px 26px;bottom:16px}
+    }
+  </style>
+  <script>
+  (function(){
+    let focusEl=null,lastOver='';
+    const visible=el=>{if(!el)return false;const r=el.getBoundingClientRect(),st=getComputedStyle(el);return r.width>0&&r.height>0&&st.display!=='none'&&st.visibility!=='hidden';};
+    const modalOpen=()=>{const m=document.getElementById('name-modal');return m&&m.style.display==='flex';};
+    const overBox=()=>[...document.querySelectorAll('.game-over')].find(visible);
+    const playActive=()=>{const el=document.getElementById('play-'+window.activeGame);return el&&el.classList.contains('active')&&!overBox();};
+    function focusables(){
+      if(modalOpen())return[...document.querySelectorAll('#name-modal input,#name-modal button')].filter(visible);
+      const over=overBox(); if(over)return[...over.querySelectorAll('button')].filter(visible);
+      const panel=document.querySelector('.game-panel.active');
+      const els=[];
+      if(panel)els.push(...panel.querySelectorAll('.setup-screen button,.setup-screen input[type=range]'));
+      els.push(...document.querySelectorAll('.menu-item'));els.push(...document.querySelectorAll('.btn-home'));
+      return els.filter(visible);
+    }
+    function setFocus(el){if(focusEl)focusEl.classList.remove('tv-focus');focusEl=el||null;if(focusEl){focusEl.classList.add('tv-focus');focusEl.scrollIntoView({block:'nearest'});}}
+    function move(dir){
+      const list=focusables(); if(!list.length)return;
+      let i=list.indexOf(focusEl);
+      if(i<0){ // 預設停在開始按鈕或目前選單
+        const start=list.find(e=>/開始/.test(e.textContent||''))||list.find(e=>e.classList.contains('active'))||list[0];
+        setFocus(start); return;
+      }
+      if(focusEl.type==='range'&&(dir==='left'||dir==='right')){
+        const step=parseFloat(focusEl.step)||1;
+        focusEl.value=parseFloat(focusEl.value)+(dir==='right'?step:-step);
+        focusEl.dispatchEvent(new Event('input',{bubbles:true})); return;
+      }
+      const delta=(dir==='down'||dir==='right')?1:-1;
+      setFocus(list[(i+delta+list.length)%list.length]);
+    }
+    function okAction(){
+      const id=window.activeGame;
+      window.inputState.action=true;
+      if(id==='flappy'&&window.flappyJump)window.flappyJump();
+      if(id==='breakout'&&window.breakoutStartBall)window.breakoutStartBall();
+      if(id==='shooter'&&window.shooterFire)window.shooterFire();
+      if(id==='tictactoe'&&window.actionTttCursor)window.actionTttCursor();
+      if(id==='mine'&&window.actionMineCursor)window.actionMineCursor(window.mineFlagMode?'flag':'reveal');
+    }
+    document.addEventListener('keydown',e=>{
+      const k=e.key;
+      const isArrow=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k);
+      const isOK=['Enter','NumpadEnter','MediaPlayPause'].includes(k);
+      const isBack=['Escape','Backspace','BrowserBack','GoBack'].includes(k)||e.keyCode===10009||e.keyCode===461;
+      if(isBack){
+        if(modalOpen())return;
+        e.preventDefault();
+        if(playActive()||overBox()){window.backToSetup(window.activeGame);setTimeout(()=>move('down'),50);}
+        return;
+      }
+      if(playActive()){
+        if(isOK){e.preventDefault();if(!e.repeat)okAction();}
+        return; // 方向鍵交給遊戲本體（已支援）
+      }
+      if(isArrow){
+        if(document.activeElement&&document.activeElement.tagName==='INPUT'&&document.activeElement.type==='text')return;
+        e.preventDefault();
+        move(k.replace('Arrow','').toLowerCase());
+      }else if(isOK){
+        if(document.activeElement&&document.activeElement.id==='player-name-input')return; // 原生 Enter 送出
+        e.preventDefault();
+        if(!focusEl||!visible(focusEl))move('down');
+        else if(focusEl.type!=='range')focusEl.click();
+        setTimeout(()=>{if(!playActive())move('down');},80);
+      }
+    },true);
+    document.addEventListener('keyup',e=>{
+      if(['Enter','NumpadEnter'].includes(e.key)&&playActive())window.inputState.action=false;
+    },true);
+    // 遊戲結束畫面出現時自動把焦點移到按鈕
+    setInterval(()=>{
+      const over=overBox(),key=over?over.id+over.querySelector('.over-title').textContent:'';
+      if(key&&key!==lastOver){lastOver=key;const b=[...over.querySelectorAll('button')].filter(visible)[0];if(b)setFocus(b);}
+      if(!key)lastOver='';
+    },400);
+    window.tvRemote={move,setFocus,focusables,playActive};
+  })();
   </script>
 </body>
 </html>
