@@ -1035,18 +1035,39 @@
     /* 電視瀏覽器藍點/預設焦點環：全部關掉，只留自訂黃框 */
     *:focus,*:focus-visible{outline:none!important;-webkit-tap-highlight-color:transparent}
     .tv-focus{outline:5px solid #ffb300!important;outline-offset:3px;box-shadow:0 0 0 8px rgba(255,179,0,.35),0 0 28px #ffb300!important;transform:scale(1.04);position:relative;z-index:5}
+    /* 棋盤一律以 vh 為主縮放，不看寬度：電視瀏覽器 viewport 常不是 1080p
+       （例如 960x540），只用 min-width:1200px 的規則根本不會觸發，棋盤就被切。
+       非手機寬度一律套用：棋盤高上限 50vh，導覽列+分數板+提示條再怎麼擠都放得下。 */
+    @media (min-width:769px){
+      .ttt-board,.mine-grid,.g2048-grid{width:min(480px,50vh);width:min(480px,50dvh);max-width:min(480px,50vh);max-width:min(480px,50dvh)}
+      /* canvas 比例 4/5，寬 40vh 時高剛好 50vh */
+      .game-canvas{max-width:min(400px,40vh);max-width:min(400px,40dvh);max-height:50vh;max-height:50dvh}
+      .game-area{overflow-y:auto;padding-bottom:56px}
+      .game-panel{padding-bottom:40px}
+      #tv-hint{font-size:13px;padding:5px 14px;bottom:6px;opacity:.88}
+    }
+    /* 矮畫面（電視縮放後常見）：再壓縮導覽列/分數板/提示條，觸控列直接隱藏不佔高 */
+    @media (min-width:769px) and (max-height:760px){
+      .navbar{height:48px}.logo{font-size:1.05em}
+      .game-area{padding:8px 16px 44px}
+      .game-score-board{margin-bottom:6px;padding:6px 12px;font-size:.95em}
+      .touch-controls{display:none!important}
+      .game-panel{padding-bottom:28px}
+      #tv-hint{font-size:12px;padding:4px 12px;bottom:4px}
+    }
     @media (min-width:1200px){
       .navbar{height:76px}.logo{font-size:1.7em}.btn-home{font-size:1.15em;padding:10px 22px}
       .sidebar{width:360px}.menu-item{font-size:1.25em;padding:16px 26px}.menu-section{font-size:1em}
       .game-panel{max-width:1050px}.game-title{font-size:2.6em}.game-desc{font-size:1.15em}
-      /* 棋盤高度要扣掉導覽列+分數板+提示條，第三排不能被擋 */
-      .game-canvas{max-width:min(560px,58vh)}
-      .ttt-board,.mine-grid,.g2048-grid{width:min(560px,calc(100vh - 300px));max-width:min(560px,58vh)}
-      .game-area{padding:14px 20px 84px}.game-panel{padding-bottom:70px}
       .game-score-board{margin-bottom:10px;padding:8px 15px}
       .btn{font-size:1.3em;padding:16px 26px}.game-score-board{font-size:1.25em;max-width:760px}
       .touch-controls{display:none!important}.setup-screen{padding:42px}
-      #tv-hint{font-size:17px;padding:8px 20px;bottom:10px;opacity:.92}
+    }
+    /* 寬又矮的電視（≥1200px 但高 ≤760px）：大字規則會把導覽列撐回 76px，這裡壓回來 */
+    @media (min-width:1200px) and (max-height:760px){
+      .navbar{height:52px}.logo{font-size:1.25em}.btn-home{font-size:1em;padding:8px 18px}
+      .game-score-board{font-size:1.05em;margin-bottom:6px;padding:6px 12px}
+      .btn{font-size:1.1em;padding:12px 20px}
     }
   </style>
   <script>
@@ -1139,6 +1160,11 @@
     document.addEventListener('click',()=>setTimeout(ensureFocus,120),true);
     document.addEventListener('focusin',e=>{if(focusEl&&e.target!==focusEl&&!modalOpen()&&!playActive()&&e.target.tagName!=='INPUT')setTimeout(ensureFocus,50);},true);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(ensureFocus,200);});
+    // 開始遊戲時遊戲區捲回最上面，棋盤頂部不被捲走、第三排完整露出
+    ['startGame','startLocalTtt'].forEach(fn=>{
+      const orig=window[fn]; if(typeof orig!=='function')return;
+      window[fn]=function(){const r=orig.apply(this,arguments);const ga=document.getElementById('game-area');if(ga)ga.scrollTop=0;return r;};
+    });
     window.tvRemote={move,setFocus,focusables,playActive};
   })();
   </script>
