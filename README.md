@@ -20,11 +20,12 @@ Dogfish 的個人網頁實驗室：把瀏覽器變成虛擬桌面、遊戲大廳
 
 - Super Mario Maker 2 A Downhill Battle（Clear）：0:17，並列世界紀錄
 - Google Snake Classic Mode 25 Apples（Bomb・Normal・Small）：00:04.995
-- Google Snake Bridge Mode 25 Apples（1 Apple・Fast・Large）：00:53.549
+- Google Snake Bridge Mode 25 Apples（1 Apple・Fast・Large）：00:53.549，第 2 名
 - Google Snake Gate Mode 25 Apples（Tally・Normal・Large）：00:48.060
 - Google Snake Gate Mode 50 Apples（Tally・Normal・Large）：02:32.550
 - 99 Nights in the Forest All Children（雙人，與 YT_weiwei_104）：第 21 名，9m 07s 467ms
 - 99 Nights in the Forest Max Multiplier（單人）：第 30 名，39m 38s 683ms
+- Super Mario Land 2: 6 Golden Coins Intro - Mushroom House（Glitchless route）：47.030 秒，第 5 名
 
 ## 技術方式
 
