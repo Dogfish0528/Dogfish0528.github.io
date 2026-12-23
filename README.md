@@ -21,6 +21,9 @@ Dogfish 的個人網頁實驗室：把瀏覽器變成虛擬桌面、遊戲大廳
 - Super Mario Maker 2 A Downhill Battle（Clear）：0:17，並列世界紀錄
 - Super Mario Maker 2 ON/OFF Switch Research Expedition（Clear）：0:43，第 25 名
 - Super Mario Maker 2 Hello, 3D World!（Clear）：0:20，第 19 名
+- Super Mario Maker 2 Under the Angry Sun（Clear）：1:05，第 13 名
+- Super Mario Maker 2 The Mystery of the Haunted Manor（Clear）：0:46，第 22 名
+- Super Mario Maker 2 Underground Coin Collecting（Clear）：1:11，第 14 名
 - Google Snake Classic Mode 25 Apples（Bomb・Normal・Small）：00:04.995
 - Google Snake Bridge Mode 25 Apples（1 Apple・Fast・Large）：00:53.549，第 2 名
 - Google Snake Gate Mode 25 Apples（Tally・Normal・Large）：00:48.060
